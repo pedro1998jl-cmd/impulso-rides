@@ -456,7 +456,12 @@ function renderMenu(){
  $('mMoto').innerHTML=`<div class="m">Moto</div><b class="big">${esc(driver?.moto_model||'-')}</b>`;
 }
 window.acceptTrip=async id=>{const{error}=await db.rpc('accept_trip',{p_trip_id:id});if(error)alert(error.message);sig='';loadDriver()};
-window.advance=async(id,s)=>{const{error}=await db.rpc('driver_advance_trip',{p_trip_id:id,p_new_status:s});if(error)alert(error.message);sig='';loadDriver()};
+let advBusy=false;
+window.advance=async(id,s)=>{
+ if(advBusy)return;advBusy=true;
+ try{const{error}=await db.rpc('driver_advance_trip',{p_trip_id:id,p_new_status:s});if(error)alert(error.message)}
+ finally{advBusy=false}
+ sig='';loadDriver()};
 
 /* ---------- Administrador ---------- */
 const DS={pending:'Pendiente',approved:'Aprobado',rejected:'Rechazado'};
