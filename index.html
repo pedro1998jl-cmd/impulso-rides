@@ -214,6 +214,27 @@ $('signup').onclick=async()=>{
  else say('amsg','Cuenta creada. Si Supabase pide confirmar el correo, revisa tu bandeja y luego inicia sesión.');
 };
 document.querySelectorAll('.out').forEach(b=>b.onclick=async()=>{await db.auth.signOut();location.reload()});
+/* ---------- Actualización instantánea (Supabase Realtime) ---------- */
+let rtOK=false,rtT=null,rtCh=null,rtFn=null,drvCh=null,drvId=null;
+const kick=()=>{clearTimeout(rtT);rtT=setTimeout(()=>rtFn&&rtFn(),300)};
+function startRT(fn,specs){
+ rtFn=fn;
+ try{
+  rtCh=db.channel('rt-'+user.id);
+  specs.forEach(sp=>rtCh.on('postgres_changes',sp,kick));
+  rtCh.subscribe(st=>{rtOK=(st==='SUBSCRIBED');if(rtOK)kick()});
+ }catch(e){rtOK=false}
+}
+/* respaldo: si Realtime funciona consulta cada 32 s; si no, cada 8 s como antes */
+function poll(fn){let n=0;setInterval(()=>{if(rtOK&&++n%4)return;fn()},8000)}
+function watchDriver(id){
+ if(id===drvId)return;drvId=id;
+ if(drvCh){db.removeChannel(drvCh);drvCh=null}
+ if(id)try{drvCh=db.channel('drv-'+id).on('postgres_changes',{event:'UPDATE',schema:'public',table:'drivers',filter:'id=eq.'+id},kick).subscribe()}catch(e){}
+}
+addEventListener('visibilitychange',()=>{if(!document.hidden)kick()});
+addEventListener('online',kick);
+
 async function enterApp(u){
  user=u;
  const{data:p,error}=await db.from('profiles').select('*').eq('id',u.id).single();
@@ -224,8 +245,8 @@ async function enterApp(u){
  show('home');initMap();
  $('who').textContent=p.full_name;
  show('cBox',p.role==='client');show('topC',p.role==='client');show('dBox',p.role==='driver');
- if(p.role==='client'){locate();await loadClient();setInterval(loadClient,8000)}
- else{await loadDriver();setTab('inicio');setInterval(loadDriver,8000)}
+ if(p.role==='client'){locate();await loadClient();poll(loadClient);startRT(loadClient,[{event:'*',schema:'public',table:'trips',filter:'client_id=eq.'+user.id},{event:'*',schema:'public',table:'trip_offers'}])}
+ else{await loadDriver();setTab('inicio');poll(loadDriver);setInterval(()=>{if(driver&&driver.status==='approved'&&driver.online)pushLoc()},15000);if(driver&&driver.status==='approved'&&driver.online)pushLoc();startRT(loadDriver,[{event:'*',schema:'public',table:'trips'},{event:'*',schema:'public',table:'trip_offers'}])}
 }
 
 /* ---------- Mapa ---------- */
@@ -311,6 +332,7 @@ async function loadClient(){
  const t=(data||[]).find(x=>LIVE.includes(x.status));cur=t||null;
  show('cForm',!t);show('cTrip',!!t);
  $('hist').innerHTML=(data||[]).filter(x=>!LIVE.includes(x.status)).slice(0,4).map(x=>`<div class="row"><div><b>${esc(x.destination)}</b><div class="m">${new Date(x.created_at).toLocaleDateString()}</div></div><div style="text-align:right">${money(x.price)}<div class="pill">${ST[x.status]||esc(x.status)}</div></div></div>`).join('')||'<div class="m">Aquí verás tus viajes anteriores.</div>';
+ watchDriver(t&&t.driver_id||null);
  if(!t)return;
  let ct=null,dp=null,oh='';if(t.status==='requested')oh=await offersHtml(t.id);
  if(t.status!=='requested'){
@@ -357,8 +379,7 @@ async function loadDriver(){
  show('pend',!ok);
  $('dstate').innerHTML='<small>Estado</small><b><i class="sd'+(ok&&d.online?' on':'')+'"></i>'+(ok?(d.online?'Conectado':'Desconectado'):'Pendiente')+'</b>';
  $('onb').disabled=!ok;$('onb').textContent=d.online?'Desconectarse':'Conectarse';$('onb').classList.toggle('off',!!d.online);
- if(ok&&d.online&&tick++%2===0)pushLoc();
- const{data:mine}=await db.from('trips').select('*').eq('driver_id',user.id).order('created_at',{ascending:false}).limit(10);
+  const{data:mine}=await db.from('trips').select('*').eq('driver_id',user.id).order('created_at',{ascending:false}).limit(10);
  const t=(mine||[]).find(x=>x.status==='accepted'||x.status==='in_progress');dtrip=t||null;
  say('dmsg',ok&&!d.online&&!t?'Conéctate para recibir viajes.':'');
  if(t){
