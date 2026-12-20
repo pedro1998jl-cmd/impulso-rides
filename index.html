@@ -231,8 +231,7 @@ async function enterApp(u){
 const pin=c=>L.divIcon({className:'',html:`<div class="pin" style="background:${c}"></div>`,iconSize:[20,20],iconAnchor:[10,10]});
 function initMap(){
  map=L.map('map',{zoomControl:false,attributionControl:false}).setView([10.18,-68.0],12);
- L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{maxZoom:19,subdomains:'abcd'}).addTo(map);
- layer=L.layerGroup().addTo(map);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(map);
  if(profile.role==='client')map.on('click',e=>{if(cur)return;dest={lat:e.latlng.lat,lng:e.latlng.lng,label:'Punto en el mapa'};$('dest').value=dest.label;quote();drawPts([me&&{...me,c:'#2fd0aa'},{...dest,c:'#e0245e'}],true)});
 }
 function drawPts(pts,line){
