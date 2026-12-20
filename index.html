@@ -122,7 +122,7 @@ button.mi{display:flex;justify-content:space-between;width:100%;background:none;
    <div class="rt" style="margin-top:14px"><i class="dot a"></i><span id="orig" class="m">Buscando tu ubicación...</span><button id="loc" class="s sm">Actualizar</button></div>
    <div class="search"><span>📍</span><input id="dest" placeholder="Escribe el destino o toca el mapa" aria-label="Destino"></div>
    <div id="qinfo" class="qbox hidden"><div class="kv"><span>Distancia</span><b id="qkm"></b></div><div class="kv"><span>Precio sugerido</span><b id="qsug" class="tl"></b></div></div>
-   <div class="offer"><button class="s" id="pm" aria-label="Bajar precio">−</button><div class="search"><span>💵</span><input id="price" type="number" min="0.01" step="0.01" placeholder="Tu precio (USD)" aria-label="Tu precio en dólares"></div><button class="s" id="pp" aria-label="Subir precio">+</button></div>
+      <div class="offer"><button class="s" id="pm" aria-label="Bajar precio">−</button><div class="search"><span>💵</span><input id="price" type="number" min="0.01" step="0.01" placeholder="Tu precio (USD)" aria-label="Tu precio en dólares"></div><button class="s" id="pp" aria-label="Subir precio">+</button></div>
    <div class="m" style="margin-top:6px">Ofrece tu precio: el motorizado puede aceptarlo o proponerte otro.</div>
    <button id="go" style="width:100%;margin-top:14px;font-size:16px;padding:17px">Solicitar viaje</button>
    <div id="cmsg" class="hint" role="status"></div>
@@ -219,3 +219,232 @@ async function enterApp(u){
  if(error||!p){await db.auth.signOut();say('amsg','No se pudo cargar tu perfil. '+(error?.message||''),1);return}
  if(!p.is_active){await db.auth.signOut();say('amsg','Tu cuenta está desactivada.',1);return}
  profile=p;show('auth',false);
+ if(p.role==='admin'){show('admin');loadAdmin();setInterval(loadAdmin,15000);return}
+ show('home');initMap();
+ $('who').textContent=p.full_name;
+ show('cBox',p.role==='client');show('topC',p.role==='client');show('dBox',p.role==='driver');
+ if(p.role==='client'){locate();await loadClient();setInterval(loadClient,8000)}
+ else{await loadDriver();setTab('inicio');setInterval(loadDriver,8000)}
+}
+
+/* ---------- Mapa ---------- */
+const pin=c=>L.divIcon({className:'',html:`<div class="pin" style="background:${c}"></div>`,iconSize:[20,20],iconAnchor:[10,10]});
+function initMap(){
+ map=L.map('map',{zoomControl:false,attributionControl:false}).setView([10.18,-68.0],12);
+ L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{maxZoom:19,subdomains:'abcd'}).addTo(map);
+ layer=L.layerGroup().addTo(map);
+ if(profile.role==='client')map.on('click',e=>{if(cur)return;dest={lat:e.latlng.lat,lng:e.latlng.lng,label:'Punto en el mapa'};$('dest').value=dest.label;quote();drawPts([me&&{...me,c:'#2fd0aa'},{...dest,c:'#e0245e'}],true)});
+}
+function drawPts(pts,line){
+ layer.clearLayers();
+ pts=pts.filter(p=>p&&p.lat!=null&&p.lng!=null);
+ pts.forEach(p=>L.marker([p.lat,p.lng],{icon:pin(p.c)}).addTo(layer));
+ if(line&&pts.length>1)L.polyline(pts.map(p=>[p.lat,p.lng]),{color:'#e0245e',weight:4,dashArray:'6 8'}).addTo(layer);
+ if(pts.length>1)map.fitBounds(pts.map(p=>[p.lat,p.lng]),{paddingTopLeft:[40,90],paddingBottomRight:[40,Math.min(innerHeight*.5,340)],maxZoom:16});
+ else if(pts.length)map.setView([pts[0].lat,pts[0].lng],15);
+}
+async function contact(id){
+ try{const{data,error}=await db.rpc('get_trip_contact',{p_trip_id:id});return error?null:(data&&data[0])||null}catch(e){return null}
+}
+const who=(c,label)=>c?`<div class="row"><div><div class="m">${label}</div><b>${esc(c.full_name)}</b></div><div class="acts"><a class="btn s" href="tel:${tel(c.phone)}">Llamar</a><a class="btn g" target="_blank" rel="noopener" href="https://wa.me/${wa(c.phone)}">WhatsApp</a></div></div>`:'';
+const route=t=>`<div class="rt"><i class="dot a"></i><span>${esc(t.origin)}</span></div><div class="rt"><i class="dot b"></i><span>${esc(t.destination)}</span></div><div class="row"><b class="big">${money(t.price)}</b><span class="pill">Efectivo</span></div>`;
+
+/* ---------- Cliente ---------- */
+let cur=null;
+document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{svc=b.dataset.s;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===b))});
+$('loc').onclick=locate;
+function locate(){
+ if(!navigator.geolocation){say('cmsg','Tu dispositivo no tiene GPS.',1);return}
+ $('orig').textContent='Buscando tu ubicación...';
+ navigator.geolocation.getCurrentPosition(p=>{
+  me={lat:p.coords.latitude,lng:p.coords.longitude};$('orig').textContent='Mi ubicación actual';say('cmsg','');
+  if(!cur)drawPts([{...me,c:'#2fd0aa'},dest&&{...dest,c:'#e0245e'}],!!dest);
+ },e=>{$('orig').textContent='Sin ubicación';say('cmsg','No se pudo obtener el GPS: '+e.message,1)},{enableHighAccuracy:true,timeout:15000});
+}
+async function geocode(q){
+ const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=ve&q='+encodeURIComponent(q+', Carabobo, Venezuela'));
+ if(!r.ok)throw new Error('No se pudo buscar el destino');
+ const a=await r.json();if(!a.length)throw new Error('No encontramos esa dirección. Escribe una referencia cercana o toca el mapa.');
+ return{lat:Number(a[0].lat),lng:Number(a[0].lon)};
+}
+$('go').onclick=async()=>{
+ if(!me){say('cmsg','Activa tu ubicación para continuar.',1);return}
+ const text=$('dest').value.trim(),price=Number($('price').value);
+ if(!text||!(price>0)){say('cmsg','Indica el destino y un precio mayor a 0.',1);return}
+ $('go').disabled=true;say('cmsg','Enviando solicitud...');
+ try{
+  if(!dest||dest.label!==text)dest={...await geocode(text),label:text};
+  const{error}=await db.from('trips').insert({client_id:user.id,service:svc,origin:`Mi ubicación (${me.lat.toFixed(5)}, ${me.lng.toFixed(5)})`,destination:text,origin_lat:me.lat,origin_lng:me.lng,destination_lat:dest.lat,destination_lng:dest.lng,price,status:'requested',payment_method:'cash'});
+  if(error)throw error;
+  $('dest').value='';$('price').value='';dest=null;show('qinfo',false);say('cmsg','');sig='';await loadClient();
+ }catch(e){say('cmsg',e.message||String(e),1)}
+ $('go').disabled=false;
+};
+async function roadKm(a,b){
+ try{const r=await fetch(`https://router.project-osrm.org/route/v1/driving/${a.lng},${a.lat};${b.lng},${b.lat}?overview=false`);const j=await r.json();if(j.routes&&j.routes[0])return j.routes[0].distance/1000}catch(e){}
+ return dist(a.lat,a.lng,b.lat,b.lng)*1.3;
+}
+async function quote(){
+ if(!me||!dest)return;
+ const km=await roadKm(me,dest);sug=sugg(km);
+ $('qkm').textContent=km.toFixed(1)+' km';$('qsug').textContent=money(sug);show('qinfo');
+ $('price').value=sug.toFixed(2);
+}
+const adj=d=>{const v=Number($('price').value)||sug||MIN_PRECIO;$('price').value=Math.max(.1,v+d).toFixed(2)};
+$('pm').onclick=()=>adj(-.1);$('pp').onclick=()=>adj(.1);
+$('dest').onchange=async()=>{
+ const t=$('dest').value.trim();if(!t||!me)return;
+ try{say('cmsg','Calculando precio...');
+  if(!dest||dest.label!==t)dest={...await geocode(t),label:t};
+  drawPts([{...me,c:'#2fd0aa'},{...dest,c:'#e0245e'}],true);await quote();say('cmsg','');
+ }catch(e){say('cmsg',e.message||String(e),1)}
+};
+async function offersHtml(id){
+ const{data}=await db.rpc('get_trip_offers',{p_trip_id:id});
+ const h=(data||[]).map(o=>`<div class="card mv"><div><b>${esc(o.full_name)}</b><div class="m">${esc(o.moto_model||'Moto')}</div></div><div style="text-align:right"><b class="big">${money(o.price)}</b><button class="sm" style="display:block;margin:6px 0 0 auto" onclick="acceptOffer('${o.offer_id}')">Aceptar</button></div></div>`).join('');
+  return '<h3>Ofertas de motorizados</h3>'+(h||'<div class="m">Esperando ofertas. Un motorizado puede aceptar tu precio o proponerte otro.</div>');
+}
+window.acceptOffer=async id=>{const{error}=await db.rpc('accept_offer',{p_offer_id:id});if(error)alert(error.message);sig='';loadClient()};
+async function loadClient(){
+ const{data,error}=await db.from('trips').select('*').eq('client_id',user.id).order('created_at',{ascending:false}).limit(10);
+ if(error){say('cmsg',error.message,1);return}
+ const t=(data||[]).find(x=>LIVE.includes(x.status));cur=t||null;
+ show('cForm',!t);show('cTrip',!!t);
+ $('hist').innerHTML=(data||[]).filter(x=>!LIVE.includes(x.status)).slice(0,4).map(x=>`<div class="row"><div><b>${esc(x.destination)}</b><div class="m">${new Date(x.created_at).toLocaleDateString()}</div></div><div style="text-align:right">${money(x.price)}<div class="pill">${ST[x.status]||esc(x.status)}</div></div></div>`).join('')||'<div class="m">Aquí verás tus viajes anteriores.</div>';
+ if(!t)return;
+ let ct=null,dp=null,oh='';if(t.status==='requested')oh=await offersHtml(t.id);
+ if(t.status!=='requested'){
+  ct=await contact(t.id);
+  const{data:d}=await db.from('drivers').select('lat,lng').eq('id',t.driver_id).maybeSingle();dp=d;
+ }
+ $('cTrip').innerHTML=`<div class="stat">${ST[t.status]}</div>${route(t)}${oh}${who(ct,'Tu motorizado')}${t.status!=='in_progress'?`<button class="d" style="width:100%;margin-top:8px" onclick="cancelTrip('${t.id}')">Cancelar viaje</button>`:''}`;
+ const s=t.id+t.status+(dp?dp.lat+','+dp.lng:'');
+ if(s!==sig){sig=s;drawPts([{lat:t.origin_lat,lng:t.origin_lng,c:'#2fd0aa'},{lat:t.destination_lat,lng:t.destination_lng,c:'#e0245e'},dp&&{...dp,c:'#02062a'}],true)}
+}
+window.cancelTrip=async id=>{
+ if(!confirm('¿Cancelar este viaje?'))return;
+ const{error}=await db.rpc('cancel_trip',{p_trip_id:id});if(error)alert(error.message);
+ sig='';loadClient();
+};
+
+/* ---------- Motorizado ---------- */
+let dtrip=null,tab='inicio',vt='disp';
+const TABS=['inicio','gan','viajes','menu'];
+function vis(){show('dTop',tab==='inicio');show('cta',tab==='inicio'&&!dtrip&&!!driver&&driver.status==='approved');show('dTrip',tab==='inicio'&&!!dtrip)}
+function setTab(t){tab=t;TABS.forEach(k=>{if(k!=='inicio')show('pg_'+k,k===t);document.querySelector('.nv[data-t="'+k+'"]').classList.toggle('on',k===t)});
+ if(t==='gan')loadGan();if(t==='viajes')loadViajes();if(t==='menu')renderMenu();vis()}
+document.querySelectorAll('.nv').forEach(b=>b.onclick=()=>setTab(b.dataset.t));
+function setVt(v){vt=v;show('dReq',v==='disp');show('dHist',v==='mine');$('sgD').classList.toggle('on',v==='disp');$('sgM').classList.toggle('on',v==='mine');if(v==='mine')loadViajes()}
+function pushLoc(){
+ navigator.geolocation?.getCurrentPosition(async p=>{
+  const lat=p.coords.latitude,lng=p.coords.longitude;
+  await db.from('drivers').update({lat,lng,location_at:new Date().toISOString()}).eq('id',user.id);
+  if(driver){driver.lat=lat;driver.lng=lng}
+ },()=>{},{enableHighAccuracy:true,timeout:15000});
+}
+$('onb').onclick=async()=>{
+ if(!driver||driver.status!=='approved')return;
+ const on=!driver.online;
+ const{error}=await db.from('drivers').update({online:on}).eq('id',user.id);
+ if(error){say('dmsg',error.message,1);return}
+ if(on)pushLoc();
+ sig='';loadDriver();
+};
+async function loadDriver(){
+ const{data:d,error}=await db.from('drivers').select('*').eq('id',user.id).single();
+ if(error){say('dmsg',error.message,1);return}
+ driver=d;const ok=d.status==='approved';
+ show('pend',!ok);
+ $('dstate').innerHTML='<small>Estado</small><b><i class="sd'+(ok&&d.online?' on':'')+'"></i>'+(ok?(d.online?'Conectado':'Desconectado'):'Pendiente')+'</b>';
+ $('onb').disabled=!ok;$('onb').textContent=d.online?'Desconectarse':'Conectarse';$('onb').classList.toggle('off',!!d.online);
+ if(ok&&d.online&&tick++%2===0)pushLoc();
+ const{data:mine}=await db.from('trips').select('*').eq('driver_id',user.id).order('created_at',{ascending:false}).limit(10);
+ const t=(mine||[]).find(x=>x.status==='accepted'||x.status==='in_progress');dtrip=t||null;
+ say('dmsg',ok&&!d.online&&!t?'Conéctate para recibir viajes.':'');
+ if(t){
+  const acc=t.status==='accepted',ct=await contact(t.id);
+  const tg=acc?[t.origin_lat,t.origin_lng]:[t.destination_lat,t.destination_lng];
+  $('dTrip').innerHTML=`<div class="stat">${acc?'Ve a buscar al cliente':'Lleva al cliente a su destino'}</div>${route(t)}${who(ct,'Cliente')}
+  <a class="btn w" style="display:block;margin-top:8px" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${tg[0]},${tg[1]}&travelmode=driving">Abrir navegación</a>
+  <button style="width:100%;margin-top:8px" onclick="advance('${t.id}','${acc?'in_progress':'completed'}')">${acc?'Iniciar viaje':'Finalizar viaje'}</button>`;
+  $('dReq').innerHTML='<div class="empty">Termina tu viaje actual para ver más solicitudes.</div>';show('vdot',false);
+  const s=t.id+t.status;
+  if(s!==sig){sig=s;drawPts([{lat:t.origin_lat,lng:t.origin_lng,c:'#2fd0aa'},{lat:t.destination_lat,lng:t.destination_lng,c:'#e0245e'},{lat:d.lat,lng:d.lng,c:'#02062a'}],true)}
+ }else{
+  if(ok&&d.online)await loadReq();
+  else{$('dReq').innerHTML='<div class="empty">Conéctate para ver los viajes disponibles.</div>';show('vdot',false)}
+  const s='idle'+d.lat;if(s!==sig){sig=s;drawPts([{lat:d.lat,lng:d.lng,c:'#02062a'}])}
+ }
+ vis();
+}
+async function loadReq(){
+ const{data,error}=await db.from('trips').select('*').eq('status','requested').is('driver_id',null).order('created_at',{ascending:false}).limit(20);
+ if(error){$('dReq').textContent=error.message;return}
+ const{data:mo}=await db.from('trip_offers').select('trip_id,price').eq('driver_id',user.id);
+ const mine={};(mo||[]).forEach(o=>mine[o.trip_id]=o.price);
+ show('vdot',(data||[]).length>0);
+ $('dReq').innerHTML=(data||[]).map(t=>{
+  const km=driver.lat!=null&&t.origin_lat!=null?dist(driver.lat,driver.lng,t.origin_lat,t.origin_lng):null,dt=new Date(t.created_at),dl=t.service==='delivery';
+  const sg=sugg(dist(t.origin_lat,t.origin_lng,t.destination_lat,t.destination_lng)*1.3),my=mine[t.id];
+  return `<div class="card"><div class="row"><div class="av">${dl?'📦':'🏍️'}</div><div style="flex:1"><b class="big">${dl?'Delivery':'Moto-taxi'}</b><div class="m">${km!=null?km.toFixed(1)+' km de ti':''}</div></div></div>
+  <div class="kv"><span>Oferta del cliente</span><b class="tl big">${money(t.price)}</b></div><div class="kv"><span>Precio sugerido</span><b>${money(sg)}</b></div>${my!=null?`<div class="kv"><span>Tu oferta</span><b>${money(my)}</b></div>`:''}<div class="kv"><span>Hora</span><b>${dt.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</b></div><hr>
+  <div class="rt"><i class="dot a"></i><span><small>Origen</small>${esc(t.origin)}</span></div><div class="rt"><i class="dot b"></i><span><small>Destino</small>${esc(t.destination)}</span></div>
+  <a class="btn s" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=${t.origin_lat},${t.origin_lng}&destination=${t.destination_lat},${t.destination_lng}&travelmode=driving">Ver ruta</a>
+  <button onclick="acceptTrip('${t.id}')" style="display:block;width:100%;margin-top:10px;padding:16px">Aceptar por ${money(t.price)}</button>
+  <button class="out2" onclick="offerTrip('${t.id}',${sg})">${my!=null?'Cambiar mi oferta':'Ofertar otro precio'}</button></div>`}).join('')||'<div class="empty">No hay viajes disponibles por ahora. La lista se actualiza sola.</div>';
+}
+window.offerTrip=async(id,def)=>{
+ const v=prompt('¿Cuánto cobras por este viaje? (USD)',Number(def).toFixed(2));if(v===null)return;
+ const p=Number(String(v).replace(',','.'));if(!(p>0)){alert('Escribe un precio mayor a 0.');return}
+ const{error}=await db.rpc('make_offer',{p_trip_id:id,p_price:p});
+ if(error)alert(error.message);else alert('Oferta enviada. El cliente decidirá.');
+ loadDriver();
+};
+async function loadViajes(){
+ const{data,error}=await db.from('trips').select('*').eq('driver_id',user.id).order('created_at',{ascending:false}).limit(30);
+ $('dHist').innerHTML=error?esc(error.message):(data||[]).map(t=>`<div class="card mv"><div><b>${esc(t.destination)}</b><div class="m">${new Date(t.created_at).toLocaleDateString()}</div></div><div style="text-align:right"><b>${money(t.price)}</b><div class="pill">${ST[t.status]||esc(t.status)}</div></div></div>`).join('')||'<div class="empty">Aún no tienes viajes.</div>';
+}
+async function loadGan(){
+ const{data,error}=await db.from('trips').select('id,price,created_at').eq('driver_id',user.id).eq('status','completed').order('created_at',{ascending:false}).limit(200);
+ if(error){$('gList').textContent=error.message;return}
+ const n=new Date(),all=data||[],mo=all.filter(x=>{const c=new Date(x.created_at);return c.getMonth()===n.getMonth()&&c.getFullYear()===n.getFullYear()});
+ const sum=a=>a.reduce((q,x)=>q+Number(x.price||0),0),hoy=mo.filter(x=>new Date(x.created_at).toDateString()===n.toDateString());
+ $('gDate').textContent=n.toLocaleDateString();$('gTot').textContent=money(sum(mo));
+ $('gSum').innerHTML=`<div class="kv"><span>Hoy</span><b class="tl">${money(sum(hoy))}</b></div><div class="kv"><span>Viajes del mes</span><b>${mo.length}</b></div><div class="kv"><span>Acumulado</span><b>${money(sum(all))}</b></div>`;
+ $('gList').innerHTML=mo.map(x=>`<div class="card mv"><div><b>Ganancia de viaje</b><div class="m">ID ${esc(String(x.id).slice(0,8))}<br>${new Date(x.created_at).toLocaleDateString()}</div></div><b class="tl big">+${money(x.price)}</b></div>`).join('')||'<div class="empty">Aún no tienes viajes completados este mes.</div>';
+}
+function renderMenu(){
+ const ok=driver&&driver.status==='approved';
+ $('mProf').innerHTML=`<div class="row" style="justify-content:flex-start;gap:14px"><div class="av">${esc((profile.full_name||'?')[0].toUpperCase())}</div><div><b class="big">${esc(profile.full_name)}</b><div><span class="bdg${ok?'':' w'}">${ok?'Aprobado':'Pendiente'}</span></div><div class="m">${esc(profile.phone||'')}</div></div></div>`;
+ $('mMoto').innerHTML=`<div class="m">Moto</div><b class="big">${esc(driver?.moto_model||'-')}</b>`;
+}
+window.acceptTrip=async id=>{const{error}=await db.rpc('accept_trip',{p_trip_id:id});if(error)alert(error.message);sig='';loadDriver()};
+window.advance=async(id,s)=>{const{error}=await db.rpc('driver_advance_trip',{p_trip_id:id,p_new_status:s});if(error)alert(error.message);sig='';loadDriver()};
+
+/* ---------- Administrador ---------- */
+const DS={pending:'Pendiente',approved:'Aprobado',rejected:'Rechazado'};
+async function loadAdmin(){
+ const{data:ds,error:de}=await db.from('drivers').select('id,moto_model,status,online,profiles(full_name,phone)').order('status');
+ $('aDr').innerHTML=de?esc(de.message):(ds||[]).map(d=>`<div class="item"><div class="row"><div><b>${esc(d.profiles?.full_name||'Motorizado')}</b><div class="m">${esc(d.moto_model)} · ${esc(d.profiles?.phone||'')}</div></div><span class="pill${d.status==='approved'?' on':''}">${DS[d.status]||esc(d.status)}</span></div><div class="acts">${d.status!=='approved'?`<button class="sm" onclick="setDrv('${d.id}','approved')">Aprobar</button>`:`<button class="sm d" onclick="setDrv('${d.id}','rejected')">Suspender</button>`}${d.status==='pending'?`<button class="sm s" onclick="setDrv('${d.id}','rejected')">Rechazar</button>`:''}</div></div>`).join('')||'<div class="m">Todavía no hay motorizados registrados.</div>';
+ const{data:ts,error:te}=await db.from('trips').select('*').order('created_at',{ascending:false}).limit(30);
+ $('aTr').innerHTML=te?esc(te.message):(ts||[]).map(t=>`<div class="item"><div class="row"><b>${t.service==='delivery'?'Delivery':'Moto-taxi'}</b><span><b>${money(t.price)}</b> <span class="pill">${ST[t.status]||esc(t.status)}</span></span></div><div class="m">${esc(t.origin)} → ${esc(t.destination)}</div></div>`).join('')||'<div class="m">Todavía no hay servicios.</div>';
+}
+window.setDrv=async(id,s)=>{const{error}=await db.rpc('admin_set_driver_status',{p_driver_id:id,p_status:s});if(error)alert(error.message);loadAdmin()};
+
+/* ---------- Paneles deslizables ---------- */
+document.querySelectorAll('.sheet').forEach(s=>{
+ const g=s.querySelector('.grab');let y0=0,h0=0,drag=false,moved=false;
+ const snaps=()=>[170,innerHeight*.46,innerHeight*.86];
+ const snapTo=h=>{const a=snaps();s.style.height=a.reduce((p,c)=>Math.abs(c-h)<Math.abs(p-h)?c:p)+'px'};
+ g.addEventListener('pointerdown',e=>{drag=true;moved=false;y0=e.clientY;h0=s.offsetHeight;s.style.transition='none';g.setPointerCapture(e.pointerId)});
+ g.addEventListener('pointermove',e=>{if(!drag)return;moved=true;s.style.height=Math.max(120,Math.min(innerHeight*.9,h0+y0-e.clientY))+'px'});
+ const end=()=>{if(!drag)return;drag=false;s.style.transition='';
+  if(!moved){const a=snaps(),i=a.findIndex(x=>Math.abs(x-h0)<20);s.style.height=a[(i+1)%a.length]+'px';return}
+  snapTo(s.offsetHeight)};
+ g.addEventListener('pointerup',end);g.addEventListener('pointercancel',end);
+});
+
+/* ---------- Inicio ---------- */
+(async()=>{await loadCities();const{data:{session}}=await db.auth.getSession();if(session)await enterApp(session.user)})();
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script></body></html>
