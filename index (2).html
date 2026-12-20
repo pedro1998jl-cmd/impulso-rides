@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>IMPULSO RIDES</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0c0c0e"><link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{--bg:#0c0c0e;--card:#17171b;--line:#2a2a31;--or:#ff5a00;--mu:#9a9aa5}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:var(--bg);color:#fff;font-family:system-ui,-apple-system,Roboto,sans-serif}
+#app{max-width:480px;height:100%;margin:auto;display:flex;flex-direction:column;overflow:hidden}
+.top{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:#000;border-bottom:1px solid var(--line);flex:none}
+.lg{font-weight:900;font-style:italic;font-size:18px}.lg em{background:var(--or);padding:1px 8px;border-radius:8px}
+.top button{background:var(--card);color:#ddd;border:1px solid var(--line);border-radius:18px;padding:6px 12px;margin-left:6px;font-size:12px}
+.pad{flex:1;overflow:auto;padding:18px 16px 28px}
+.logo{display:inline-block;line-height:.9}.logo .a{font-weight:900;font-style:italic;font-size:46px;display:block;transform:skewX(-4deg)}
+.logo .r{display:flex;align-items:center;gap:6px;margin-top:2px}.logo .sp{flex:1;display:flex;flex-direction:column;gap:3px}.logo .sp i{height:3px;background:var(--or);border-radius:2px}
+.logo .p{background:var(--or);font-weight:900;font-style:italic;font-size:30px;padding:2px 14px 4px;border-radius:12px;transform:skewX(-8deg)}
+.logo small{display:block;font-size:9.5px;letter-spacing:2.2px;font-style:italic;margin-top:6px;color:#ddd}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:15px;font-weight:800;font-size:16px;color:#fff;background:var(--or);margin-top:12px}
+.btn:active{transform:scale(.97)}.btn.g{background:none;border:1.5px solid var(--or)}.btn.d{background:var(--card);border:1px solid var(--line)}.btn.s{padding:10px;font-size:14px;margin-top:8px}
+.btn[disabled]{opacity:.4}
+input,select{width:100%;background:var(--card);border:1px solid var(--line);color:#fff;border-radius:12px;padding:13px;font-size:15px;margin-top:10px}
+h2{font-style:italic;font-weight:800;font-size:22px}.mu{color:var(--mu);font-size:13px}.c{text-align:center;margin-top:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px;margin-top:10px}
+.row{display:flex;align-items:center;gap:10px}.bar{display:flex;justify-content:space-between;align-items:center;padding:4px 0}
+.av{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,var(--or),#7a2a00);display:grid;place-items:center;font-weight:900;font-size:18px;flex:none}
+.pr{margin-left:auto;text-align:right}.pr b{font-size:19px;color:var(--or)}
+.tag{font-size:11px;padding:3px 9px;border-radius:20px;background:#12301d;color:#4ade80;display:inline-block}.tag.o{background:#3a2208;color:#fbbf24}.tag.r{background:#3a1010;color:#f87171}
+.svc{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.svc button{background:var(--card);border:1.5px solid var(--line);color:#fff;border-radius:13px;padding:9px 2px;font-size:11px;font-weight:700}
+.svc button span{display:block;font-size:21px}.svc button.on{border-color:var(--or);background:#2a1405}
+#map{height:40%;flex:none;background:#111}.sheet{flex:1;overflow:auto;padding:12px 14px 24px;background:var(--bg);border-radius:20px 20px 0 0;margin-top:-14px;position:relative;z-index:500}
+.leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.95) contrast(.9)}
+.mc.off{opacity:.45}.roles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.role{background:var(--card);border:1.5px solid var(--line);color:#fff;border-radius:14px;padding:14px;font-weight:700;font-size:14px}.role.on{border-color:var(--or);background:#2a1405}
+.sw{width:66px;height:36px;border-radius:20px;background:#333;position:relative;border:0;flex:none;transition:.25s}.sw::after{content:"";position:absolute;top:4px;left:4px;width:28px;height:28px;border-radius:50%;background:#fff;transition:.25s}.sw.on{background:var(--or)}.sw.on::after{left:34px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.grid2 .card{margin:0;text-align:center}.grid2 b{font-size:24px;display:block;color:var(--or)}
+.tabs{display:flex;gap:6px;overflow:auto;padding-bottom:4px}.tabs button{background:var(--card);border:1px solid var(--line);color:#ddd;border-radius:18px;padding:7px 13px;font-size:13px;white-space:nowrap}.tabs button.on{background:var(--or);border-color:var(--or);color:#fff}
+.spin{width:40px;height:40px;border:4px solid var(--line);border-top-color:var(--or);border-radius:50%;animation:rot .8s linear infinite;margin:16px auto}@keyframes rot{to{transform:rotate(360deg)}}
+.stars button{background:none;border:0;font-size:36px;color:#555}.stars button.on{color:var(--or)}
+.toast{position:fixed;left:16px;right:16px;bottom:18px;max-width:448px;margin:auto;background:#fff;color:#000;border-radius:14px;padding:13px;font-weight:700;font-size:14px;transform:translateY(130px);transition:.35s;z-index:9999}.toast.s{transform:none}
+.w{height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:20px;animation:in .8s both}@keyframes in{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+a{color:var(--or)}
+</style></head><body>
+<div id="app"></div><div class="toast" id="t"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+// ====== PEGA AQUÍ TUS DATOS DE SUPABASE (Project Settings > API) ======
+const SUPA_URL='https://qtztruzunqnucopqmsua.supabase.co';
+const SUPA_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InF0enRydXp1bnFudWNvcHFtc3VhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3ODE0NzAsImV4cCI6MjExMzM1NzQ3MH0.XBMTP742Nx694Cyj0NNs2X5Q10h17FSxB96McXiBeUk';
+// =====================================================================
+const $=s=>document.querySelector(s),app=$('#app');
+const SV={taxi:'Moto Taxi',delivery:'Delivery',mandados:'Mandados',encomiendas:'Encomiendas'};
+const ICO={taxi:'🏍️',delivery:'📦',mandados:'🛍️',encomiendas:'✉️'};
+const money=n=>'$'+Number(n||0).toFixed(2);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ini=s=>esc((s||'?')[0].toUpperCase());
+const wa=p=>'https://wa.me/'+String(p||'').replace(/\D/g,'').replace(/^0/,'58');
+const nav=(a,b)=>`https://www.google.com/maps/dir/?api=1&destination=${a},${b}`;
+function toast(x){const t=$('#t');t.textContent=x;t.classList.add('s');setTimeout(()=>t.classList.remove('s'),3000)}
+let timers=[],watch=null,U,P,map,mk={};
+function clearT(){timers.forEach(clearInterval);timers=[];if(watch!=null){navigator.geolocation.clearWatch(watch);watch=null}}
+const LOGO=`<div class="logo"><span class="a">IMPULSO</span><div class="r"><div class="sp"><i></i><i style="margin-left:10px"></i><i style="margin-left:4px"></i></div><span class="p">RIDES</span></div><small>MOVILIDAD PRIVADA &amp; DELIVERY</small></div>`;
+const bar=(a='')=>`<div class="top"><span class="lg">IMPULSO <em>RIDES</em></span><div>${a}<button onclick="out()">Salir</button></div></div>`;
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(SUPA_URL.includes('PEGA'))app.innerHTML=`<div class="pad">${LOGO}<div class="card"><b>Falta configurar Supabase</b><p class="mu">Edita index.html y pega tu URL y tu anon key en las dos primeras líneas del script.</p></div></div>`;
+else{var sb=supabase.createClient(SUPA_URL,SUPA_KEY);boot()}
+
+async function boot(){
+ clearT();const {data:{session}}=await sb.auth.getSession();
+ if(!session)return welcome();
+ U=session.user;const {data}=await sb.from('profiles').select('*').eq('id',U.id).single();P=data;
+ if(!P)return welcome();
+ if(!P.is_active){toast('Tu cuenta está desactivada');await sb.auth.signOut();return welcome()}
+ ({client:clientView,driver:driverView,admin:adminView}[P.role]||clientView)();
+}
+async function out(){clearT();await sb.auth.signOut();boot()}
+function welcome(){app.innerHTML=`<div class="w">${LOGO}<p class="mu" style="margin:22px 0">Valencia y Tocuyito · llegamos donde nos necesitas</p><div style="width:100%"><button class="btn" onclick="authView(false)">INICIAR SESIÓN</button><button class="btn g" onclick="authView(true)">CREAR CUENTA</button></div></div>`}
+let ROLE='client';
+function authView(su){
+ app.innerHTML=`<div class="pad">${LOGO}<h2 style="margin-top:20px">${su?'Crear cuenta':'Iniciar sesión'}</h2>
+ ${su?`<div class="roles"><button class="role ${ROLE=='client'?'on':''}" onclick="ROLE='client';authView(true)">🙋 Soy cliente</button><button class="role ${ROLE=='driver'?'on':''}" onclick="ROLE='driver';authView(true)">🏍️ Soy motorizado</button></div>
+ <input id="nm" placeholder="Nombre y apellido"><input id="ph" type="tel" placeholder="Teléfono (0412…)">
+ ${ROLE=='driver'?'<input id="mt" placeholder="Marca y modelo de la moto"><input id="ci" placeholder="Cédula">':''}`:''}
+ <input id="em" type="email" placeholder="Correo"><input id="pw" type="password" placeholder="Contraseña (mín. 6)">
+ <button class="btn" onclick="doAuth(${su})">${su?'CREAR CUENTA':'ENTRAR'}</button>
+ <button class="btn d" onclick="${su?'authView(false)':'authView(true)'}">${su?'Ya tengo cuenta':'Crear cuenta'}</button><button class="btn d" onclick="welcome()">Volver</button>
+ ${su&&ROLE=='driver'?'<p class="mu c">Un administrador debe aprobar tu perfil antes de recibir solicitudes.</p>':''}</div>`}
+async function doAuth(su){
+ const g=i=>($('#'+i)||{}).value||'';
+ try{
+  if(su){
+   const {data,error}=await sb.auth.signUp({email:g('em').trim(),password:g('pw'),options:{data:{full_name:g('nm'),phone:g('ph'),role:ROLE}}});
+   if(error)throw error;if(!data.session)throw new Error('En Supabase desactiva "Confirm email"');
+   if(ROLE=='driver'){const r=await sb.from('drivers').insert({id:data.user.id,moto_model:g('mt'),id_number:g('ci')});if(r.error)throw r.error}
+  }else{const {error}=await sb.auth.signInWithPassword({email:g('em').trim(),password:g('pw')});if(error)throw error}
+  boot();
+ }catch(e){toast(e.message)}
+}
+/* ================= CLIENTE ================= */
+const C={svc:'taxi',me:null,dest:null,km:0,drivers:[],trip:null,tar:{},q:'',view:'plan',rate:null,dn:'',busy:false};
+const cPrice=f=>{const t=C.tar[C.svc];return t?(Number(t.base)+C.km*Number(t.per_km))*f:0};
+async function clientView(){
+ clearT();C.trip=null;C.km=0;C.drivers=[];C.view='plan';
+ app.innerHTML=bar('<button onclick="C.view=\'plan\';cSheet()">Inicio</button><button onclick="cHist()">Historial</button>')+`<div id="map"></div><div id="sheet" class="sheet"></div>`;
+ map=L.map('map',{zoomControl:false}).setView([10.18,-68.0],13);mk={};
+ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(map);
+ const {data:t}=await sb.from('tariffs').select('*').order('id');(t||[]).forEach(x=>{if(!C.tar[x.service])C.tar[x.service]=x});
+ const {data:a}=await sb.from('trips').select('*').eq('client_id',U.id).in('status',['requested','accepted','in_progress']).limit(1);
+ if(a&&a.length){C.trip=a[0];C.svc=a[0].service;cName()}
+ navigator.geolocation.getCurrentPosition(p=>{C.me=[p.coords.latitude,p.coords.longitude];map.setView(C.me,15);mk.me=L.marker(C.me,{icon:pin('📍')}).addTo(map);cSheet()},
+  ()=>{C.me=[10.162,-67.995];toast('Activa el GPS para mayor precisión');cSheet()},{enableHighAccuracy:true,timeout:15000});
+ cSheet();timers.push(setInterval(cPoll,4000));
+}
+const pin=e=>L.divIcon({html:`<div style="font-size:26px;line-height:30px">${e}</div>`,className:'',iconSize:[30,30],iconAnchor:[15,26]});
+async function cName(){if(!C.trip||!C.trip.driver_id)return;const {data}=await sb.from('profiles').select('full_name').eq('id',C.trip.driver_id).single();C.dn=data?data.full_name:'';cSheet()}
+function cSheet(){
+ const s=$('#sheet');if(!s)return;const t=C.trip;
+ if(C.rate){s.innerHTML=`<h2>¿Cómo fue tu viaje?</h2><p class="mu">Servicio finalizado · ${money(C.rate.price)}</p><div class="stars c">${[1,2,3,4,5].map(n=>`<button onclick="cRate(${n})">★</button>`).join('')}</div><button class="btn d" onclick="C.rate=null;cSheet()">Omitir</button>`;return}
+ if(t){const st={requested:'Esperando que '+esc(C.dn||'el motorizado')+' acepte…',accepted:esc(C.dn||'Tu motorizado')+' va en camino',in_progress:'Viaje en curso'}[t.status];
+  s.innerHTML=`<h2>${ICO[t.service]} ${SV[t.service]}</h2><div class="card"><div class="row"><div class="av">${ini(C.dn)}</div><div><b>${st}</b><div class="mu">Destino: ${esc(t.dest_text)}</div></div></div><div class="bar"><span class="mu">Precio · Efectivo</span><b style="color:var(--or);font-size:20px">${money(t.price)}</b></div></div>${t.status=='requested'?'<div class="spin"></div>':''}${t.status!='in_progress'?'<button class="btn d" onclick="cCancel()">Cancelar solicitud</button>':''}`;return}
+ if(C.view=='hist')return;
+ s.innerHTML=`<div class="svc">${Object.keys(SV).map(k=>`<button class="${k==C.svc?'on':''}" onclick="cSvc('${k}')"><span>${ICO[k]}</span>${SV[k]}</button>`).join('')}</div>
+ <input id="dest" placeholder="¿A dónde vamos? (ej: Sambil Valencia)" value="${esc(C.q)}"><button class="btn" onclick="cSearch()">Buscar ruta y motorizados</button>
+ ${C.busy?'<div class="spin"></div>':''}${C.km?`<div class="card bar"><span class="mu">Distancia aproximada</span><b>${C.km.toFixed(1)} km</b></div>`:''}
+ ${C.km&&!C.drivers.length&&!C.busy?'<p class="mu c">No hay motorizados conectados cerca ahora. Intenta de nuevo en un momento.</p>':''}
+ ${C.drivers.map((d,i)=>`<div class="card mc ${d.busy?'off':''}" onclick="cPick(${i})"><div class="row"><div class="av">${ini(d.full_name)}</div><div><b>${esc(d.full_name)}</b><div class="mu">${esc(d.moto_model)}</div><div class="mu">⭐ ${d.rating} · ${Number(d.dist_km).toFixed(1)} km</div></div><div class="pr"><b>${money(cPrice(d.price_factor))}</b><br><span class="tag ${d.busy?'o':''}">${d.busy?'Ocupado':'Disponible'}</span></div></div></div>`).join('')}`}
+function cSvc(k){C.q=($('#dest')||{}).value||C.q;C.svc=k;cSheet()}
+async function cSearch(){
+ C.q=$('#dest').value.trim();if(!C.q)return toast('Escribe un destino');if(!C.me)return toast('Esperando GPS…');
+ C.busy=true;cSheet();
+ try{
+  const r=await (await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=ve&viewbox=-68.25,10.3,-67.8,10.0&q='+encodeURIComponent(C.q+', Carabobo'))).json();
+  if(!r.length)throw new Error('No encontré ese lugar. Prueba con otro nombre.');
+  C.dest=[+r[0].lat,+r[0].lon];
+  const o=await (await fetch(`https://router.project-osrm.org/route/v1/driving/${C.me[1]},${C.me[0]};${C.dest[1]},${C.dest[0]}?overview=full&geometries=geojson`)).json();
+  const rt=o.routes[0];C.km=rt.distance/1000;
+  if(mk.line)map.removeLayer(mk.line);if(mk.dest)map.removeLayer(mk.dest);
+  const pts=rt.geometry.coordinates.map(c=>[c[1],c[0]]);mk.line=L.polyline(pts,{color:'#ff5a00',weight:5}).addTo(map);
+  mk.dest=L.marker(C.dest,{icon:pin('🏁')}).addTo(map);map.fitBounds(mk.line.getBounds(),{padding:[30,30]});
+  await cDrivers();
+ }catch(e){toast(e.message||'Error de red')}
+ C.busy=false;cSheet();
+}
+async function cDrivers(){const {data}=await sb.rpc('nearby_drivers',{p_lat:C.me[0],p_lng:C.me[1],p_km:10});C.drivers=data||[]}
+async function cPick(i){
+ const d=C.drivers[i];if(d.busy)return toast('Ese motorizado está ocupado');
+ const price=Math.round(cPrice(d.price_factor)*100)/100;
+ if(!confirm(`Pedir ${SV[C.svc]} a ${d.full_name} por ${money(price)} (efectivo)?`))return;
+ const {data,error}=await sb.from('trips').insert({client_id:U.id,driver_id:d.id,service:C.svc,origin_text:'Mi ubicación',origin_lat:C.me[0],origin_lng:C.me[1],dest_text:C.q,dest_lat:C.dest[0],dest_lng:C.dest[1],distance_km:C.km.toFixed(2),price}).select().single();
+ if(error)return toast(error.message);C.trip=data;C.dn=d.full_name;toast('Solicitud enviada');cSheet();
+}
+async function cCancel(){const {error}=await sb.from('trips').update({status:'cancelled',cancelled_by:'client'}).eq('id',C.trip.id);if(error)return toast(error.message);C.trip=null;if(mk.d){map.removeLayer(mk.d);mk.d=null}toast('Solicitud cancelada');cSheet()}
+async function cRate(n){const {error}=await sb.rpc('rate_trip',{p_trip:C.rate.id,p_stars:n});toast(error?error.message:'¡Gracias por calificar!');C.rate=null;cSheet()}
+async function cPoll(){
+ if(!C.trip)return;const {data:t}=await sb.from('trips').select('*').eq('id',C.trip.id).single();if(!t)return;
+ const ch=t.status!==C.trip.status;C.trip=t;
+ if(t.status=='accepted'||t.status=='in_progress'){const {data:d}=await sb.from('drivers').select('lat,lng').eq('id',t.driver_id).single();
+  if(d&&d.lat){const ll=[d.lat,d.lng];if(mk.d)mk.d.setLatLng(ll);else mk.d=L.marker(ll,{icon:pin('🏍️')}).addTo(map)}}
+ if(t.status=='rejected'){toast((C.dn||'El motorizado')+' rechazó. Elige otro.');C.trip=null;await cDrivers()}
+ if(t.status=='cancelled')C.trip=null;
+ if(t.status=='completed'){C.rate=t;C.trip=null;if(mk.d){map.removeLayer(mk.d);mk.d=null}}
+ if(ch)cSheet();
+}
+async function cHist(){C.view='hist';const {data}=await sb.from('trips').select('*').eq('client_id',U.id).order('created_at',{ascending:false}).limit(30);
+ $('#sheet').innerHTML=`<h2>Historial</h2>${(data||[]).map(t=>`<div class="card bar"><div><b>${ICO[t.service]} ${SV[t.service]}</b><div class="mu">${esc(t.dest_text)} · ${new Date(t.created_at).toLocaleDateString()}</div><span class="tag ${t.status=='completed'?'':'o'}">${t.status}</span></div><b style="color:var(--or)">${money(t.price)}</b></div>`).join('')||'<p class="mu c">Aún no tienes viajes.</p>'}`}
+/* ================= MOTORIZADO ================= */
+const D={d:null,trips:[],sig:'',tab:'now',fin:[],pct:15};
+async function driverView(){
+ clearT();const {data}=await sb.from('drivers').select('*').eq('id',U.id).single();D.d=data;
+ if(!D.d){app.innerHTML=bar()+`<div class="pad"><div class="card">Tu perfil de motorizado no está completo. Contacta al administrador.</div></div>`;return}
+ if(D.d.online)startWatch();dPoll();timers.push(setInterval(dPoll,4000));
+}
+function startWatch(){
+ try{navigator.wakeLock.request('screen')}catch(e){}
+ if(watch!=null)return;let last=0;
+ watch=navigator.geolocation.watchPosition(p=>{const n=Date.now();if(n-last<8000)return;last=n;sb.from('drivers').update({lat:p.coords.latitude,lng:p.coords.longitude,location_at:new Date().toISOString()}).eq('id',U.id)},()=>toast('Activa el GPS'),{enableHighAccuracy:true})}
+async function dToggle(){
+ if(D.d.status!='approved')return toast('Tu perfil aún no está aprobado');
+ const on=!D.d.online;const {error}=await sb.from('drivers').update({online:on}).eq('id',U.id);if(error)return toast(error.message);
+ D.d.online=on;if(on)startWatch();else if(watch!=null){navigator.geolocation.clearWatch(watch);watch=null}dRender()}
+async function dSet(id,st){
+ const {error}=await sb.from('trips').update({status:st}).eq('id',id);if(error)return toast(error.message);
+ if(st=='accepted')await sb.from('drivers').update({busy:true}).eq('id',U.id);
+ if(st=='completed'||st=='rejected')await sb.from('drivers').update({busy:false}).eq('id',U.id);
+ D.sig='';dPoll()}
+async function dPoll(){
+ const [a,f,s,me]=await Promise.all([
+  sb.from('trips').select('*,c:profiles!client_id(full_name,phone)').eq('driver_id',U.id).in('status',['requested','accepted','in_progress']).order('created_at'),
+  sb.from('trips').select('*').eq('driver_id',U.id).in('status',['completed','cancelled','rejected']).order('created_at',{ascending:false}).limit(50),
+  sb.from('settings').select('value').eq('key','commission_pct').single(),
+  sb.from('drivers').select('*').eq('id',U.id).single()]);
+ D.trips=a.data||[];D.fin=f.data||[];D.pct=s.data?+s.data.value:15;if(me.data)D.d=me.data;
+ const busyNow=D.trips.some(t=>t.status!='requested');
+ if(D.d.busy&&!busyNow)await sb.from('drivers').update({busy:false}).eq('id',U.id);
+ const sig=JSON.stringify([D.trips,D.fin.length,D.d.status,D.d.online,D.tab]);if(sig!==D.sig){D.sig=sig;dRender()}}
+function dRender(){
+ const ok=D.d.status=='approved',gross=D.fin.filter(t=>t.status=='completed').reduce((a,t)=>a+Number(t.price),0),done=D.fin.filter(t=>t.status=='completed').length;
+ app.innerHTML=bar(`<button onclick="D.tab='now';D.sig='';dPoll()">Hoy</button><button onclick="D.tab='hist';D.sig='';dPoll()">Historial</button>`)+`<div class="pad">
+ <div class="row"><div><h2>Panel motorizado</h2><span class="tag ${ok?'':'o'}">${{approved:'Aprobado',pending:'En revisión',rejected:'Rechazado'}[D.d.status]}</span></div><button class="sw ${D.d.online?'on':''}" style="margin-left:auto" onclick="dToggle()"></button></div>
+ <p class="mu" style="margin-top:6px">${!ok?'Podrás conectarte cuando el administrador te apruebe.':D.d.online?(D.d.busy?'Conectado · ocupado':'Conectado · disponible · mantén esta pantalla abierta'):'Desconectado'}</p>
+ <div class="grid2"><div class="card"><b>${money(gross*(1-D.pct/100))}</b><span class="mu">Ganancia neta (${D.pct}% comisión)</span></div><div class="card"><b>⭐ ${D.d.rating}</b><span class="mu">${done} servicios · ${D.d.rating_count} calif.</span></div></div>
+ ${D.tab=='hist'?D.fin.map(t=>`<div class="card bar"><div><b>${ICO[t.service]} ${SV[t.service]}</b><div class="mu">${esc(t.dest_text)} · ${new Date(t.created_at).toLocaleDateString()}</div><span class="tag ${t.status=='completed'?'':'o'}">${t.status}</span>${t.rating?` ⭐${t.rating}`:''}</div><b style="color:var(--or)">${money(t.price)}</b></div>`).join('')||'<p class="mu c">Sin servicios todavía.</p>'
+ :(D.trips.map(t=>`<div class="card" style="border-color:var(--or)"><span class="tag o">${{requested:'Nueva solicitud',accepted:'Aceptado',in_progress:'En curso'}[t.status]}</span><h2 style="font-size:19px;margin-top:6px">${ICO[t.service]} ${SV[t.service]} · ${Number(t.distance_km).toFixed(1)} km</h2>
+ <div class="bar"><span class="mu">Cliente</span><b>${esc(t.c&&t.c.full_name)}</b></div><div class="bar"><span class="mu">Destino</span><b>${esc(t.dest_text)}</b></div><div class="bar"><span class="mu">Precio ofrecido</span><b style="color:var(--or)">${money(t.price)}</b></div>
+ ${t.status=='requested'?`<div class="row"><button class="btn d" onclick="dSet('${t.id}','rejected')">RECHAZAR</button><button class="btn" onclick="dSet('${t.id}','accepted')">ACEPTAR</button></div>`:''}
+ ${t.status!='requested'?`<a class="btn d s" style="text-align:center;text-decoration:none;color:#fff" href="${nav(t.origin_lat,t.origin_lng)}" target="_blank">🧭 Ir a recoger</a><a class="btn d s" style="text-align:center;text-decoration:none;color:#fff" href="${nav(t.dest_lat,t.dest_lng)}" target="_blank">🏁 Ir al destino</a><a class="btn d s" style="text-align:center;text-decoration:none;color:#fff" href="${wa(t.c&&t.c.phone)}" target="_blank">💬 WhatsApp al cliente</a>`:''}
+ ${t.status=='accepted'?`<button class="btn" onclick="dSet('${t.id}','in_progress')">INICIAR SERVICIO</button>`:''}${t.status=='in_progress'?`<button class="btn" onclick="dSet('${t.id}','completed')">FINALIZAR SERVICIO</button>`:''}</div>`).join('')
+ ||(D.d.online?'<div class="spin"></div><p class="mu c">Esperando solicitudes…</p>':''))}</div>`}
+/* ================= ADMIN ================= */
+const A={tab:'res'};
+async function adminView(){clearT();await aLoad();timers.push(setInterval(aLoad,15000))}
+async function aLoad(){
+ const [dr,tr,cl,ta,se]=await Promise.all([sb.from('drivers').select('*,p:profiles(full_name,phone,is_active)'),sb.from('trips').select('*').order('created_at',{ascending:false}).limit(100),
+  sb.from('profiles').select('*').eq('role','client'),sb.from('tariffs').select('*').order('id'),sb.from('settings').select('*')]);
+ A.dr=dr.data||[];A.tr=tr.data||[];A.cl=cl.data||[];A.ta=ta.data||[];A.pct=+((se.data||[]).find(x=>x.key=='commission_pct')||{value:15}).value;aRender()}
+function aRender(){
+ const ok=A.tr.filter(t=>t.status=='completed'),gross=ok.reduce((a,t)=>a+Number(t.price),0),can=A.tr.filter(t=>t.status=='cancelled');
+ const T=[['res','Resumen'],['mot','Motorizados'],['cli','Clientes'],['tar','Tarifas'],['via','Viajes']];let h='';
+ if(A.tab=='res')h=`<div class="grid2"><div class="card"><b>${A.cl.length}</b><span class="mu">Clientes</span></div><div class="card"><b>${A.dr.length}</b><span class="mu">Motorizados</span></div><div class="card"><b>${ok.length}</b><span class="mu">Viajes completados</span></div><div class="card"><b>${can.length}</b><span class="mu">Cancelaciones</span></div><div class="card"><b>${money(gross)}</b><span class="mu">Movido (últimos 100)</span></div><div class="card"><b>${money(gross*A.pct/100)}</b><span class="mu">Comisión ${A.pct}%</span></div></div>`;
+ if(A.tab=='mot')h=A.dr.map(d=>`<div class="card"><div class="row"><div class="av">${ini(d.p&&d.p.full_name)}</div><div><b>${esc(d.p&&d.p.full_name)}</b><div class="mu">${esc(d.moto_model)} · CI ${esc(d.id_number)}</div><div class="mu">${esc(d.p&&d.p.phone)}</div></div><span class="tag ${d.status=='approved'?'':d.status=='pending'?'o':'r'}" style="margin-left:auto">${d.status}</span></div>
+ <div class="row"><button class="btn d s" onclick="aDr('${d.id}','rejected')">Rechazar</button><button class="btn s" onclick="aDr('${d.id}','approved')">Aprobar</button><button class="btn d s" onclick="aAct('${d.id}',${!(d.p&&d.p.is_active)})">${d.p&&d.p.is_active?'Desactivar':'Activar'}</button></div></div>`).join('')||'<p class="mu c">Sin motorizados.</p>';
+ if(A.tab=='cli')h=A.cl.map(c=>`<div class="card bar"><div><b>${esc(c.full_name)}</b><div class="mu">${esc(c.phone)}</div></div><button class="btn d s" style="width:auto" onclick="aAct('${c.id}',${!c.is_active})">${c.is_active?'Desactivar':'Activar'}</button></div>`).join('')||'<p class="mu c">Sin clientes.</p>';
+ if(A.tab=='tar')h=A.ta.map(t=>`<div class="card"><b>${ICO[t.service]} ${SV[t.service]}</b><div class="row"><input id="b${t.id}" type="number" step="0.1" value="${t.base}"><input id="k${t.id}" type="number" step="0.05" value="${t.per_km}"></div><p class="mu">Base $ · por km $</p><button class="btn s" onclick="aTar(${t.id})">Guardar</button></div>`).join('')+`<div class="card"><b>Comisión de la plataforma (%)</b><input id="pct" type="number" value="${A.pct}"><button class="btn s" onclick="aPct()">Guardar</button></div>`;
+ if(A.tab=='via')h=A.tr.map(t=>`<div class="card bar"><div><b>${ICO[t.service]} ${SV[t.service]}</b><div class="mu">${esc(t.dest_text)} · ${new Date(t.created_at).toLocaleString()}</div><span class="tag ${t.status=='completed'?'':'o'}">${t.status}${t.cancelled_by?' ('+t.cancelled_by+')':''}</span></div><b style="color:var(--or)">${money(t.price)}</b></div>`).join('');
+ const keep=($('.pad')||{}).scrollTop||0;
+ app.innerHTML=bar()+`<div class="pad"><h2>Administrador</h2><div class="tabs">${T.map(x=>`<button class="${A.tab==x[0]?'on':''}" onclick="A.tab='${x[0]}';aRender()">${x[1]}</button>`).join('')}</div>${h}</div>`;$('.pad').scrollTop=keep}
+async function aDr(id,s){const {error}=await sb.from('drivers').update({status:s}).eq('id',id);toast(error?error.message:'Actualizado');aLoad()}
+async function aAct(id,v){const {error}=await sb.from('profiles').update({is_active:v}).eq('id',id);toast(error?error.message:'Actualizado');aLoad()}
+async function aTar(id){const {error}=await sb.from('tariffs').update({base:$('#b'+id).value,per_km:$('#k'+id).value}).eq('id',id);toast(error?error.message:'Tarifa guardada');aLoad()}
+async function aPct(){const {error}=await sb.from('settings').upsert({key:'commission_pct',value:$('#pct').value});toast(error?error.message:'Comisión guardada');aLoad()}
+</script></body></html>
