@@ -178,6 +178,7 @@ const tel=p=>String(p||'').replace(/[^\d+]/g,'');
 const wa=p=>{let d=String(p||'').replace(/\D/g,'');if(d.startsWith('0'))d='58'+d.slice(1);return d};
 const dist=(a,b,c,d)=>{const r=x=>x*Math.PI/180,h=Math.sin(r(c-a)/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(r(d-b)/2)**2;return 12742*Math.asin(Math.sqrt(h))};
 let user,profile,driver,map,layer,me=null,dest=null,svc='moto_taxi',tick=0,sig='';
+let seenReq=null,AC=null;
 const KM_POR_USD=2.89,MIN_PRECIO=0.5;
 const sugg=km=>Math.max(MIN_PRECIO,Math.round(km/KM_POR_USD*100)/100);
 let sug=0;
@@ -366,22 +367,38 @@ async function loadDriver(){
   $('dTrip').innerHTML=`<div class="stat">${acc?'Ve a buscar al cliente':'Lleva al cliente a su destino'}</div>${route(t)}${who(ct,'Cliente')}
   <a class="btn w" style="display:block;margin-top:8px" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${tg[0]},${tg[1]}&travelmode=driving">Abrir navegación</a>
   <button style="width:100%;margin-top:8px" onclick="advance('${t.id}','${acc?'in_progress':'completed'}')">${acc?'Iniciar viaje':'Finalizar viaje'}</button>`;
-  $('dReq').innerHTML='<div class="empty">Termina tu viaje actual para ver más solicitudes.</div>';show('vdot',false);
+  $('dReq').innerHTML='<div class="empty">Termina tu viaje actual para ver más solicitudes.</div>';show('vdot',false);seenReq=null;
   const s=t.id+t.status;
   if(s!==sig){sig=s;drawPts([{lat:t.origin_lat,lng:t.origin_lng,c:'#2fd0aa'},{lat:t.destination_lat,lng:t.destination_lng,c:'#e0245e'},{lat:d.lat,lng:d.lng,c:'#02062a'}],true)}
  }else{
   if(ok&&d.online)await loadReq();
-  else{$('dReq').innerHTML='<div class="empty">Conéctate para ver los viajes disponibles.</div>';show('vdot',false)}
+  else{$('dReq').innerHTML='<div class="empty">Conéctate para ver los viajes disponibles.</div>';show('vdot',false);seenReq=null}
   const s='idle'+d.lat;if(s!==sig){sig=s;drawPts([{lat:d.lat,lng:d.lng,c:'#02062a'}])}
  }
  vis();
 }
+/* ---------- Alerta de viajes nuevos (sonido + vibración) ---------- */
+function unlockAudio(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}}
+['touchstart','pointerdown','click','keydown'].forEach(ev=>addEventListener(ev,unlockAudio,{passive:true}));
+function beep(){
+ try{if(!AC)return;if(AC.state==='suspended')AC.resume();
+  [[880,0],[1175,.18],[880,.36],[1175,.54]].forEach(([f,t])=>{
+   const o=AC.createOscillator(),g=AC.createGain(),t0=AC.currentTime+t;
+   o.type='sine';o.frequency.value=f;o.connect(g);g.connect(AC.destination);
+   g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.5,t0+.02);g.gain.exponentialRampToValueAtTime(.001,t0+.16);
+   o.start(t0);o.stop(t0+.17)})}catch(e){}
+}
+function alertNew(){beep();try{navigator.vibrate&&navigator.vibrate([300,120,300,120,500])}catch(e){}}
+
 async function loadReq(){
  const{data,error}=await db.from('trips').select('*').eq('status','requested').is('driver_id',null).order('created_at',{ascending:false}).limit(20);
  if(error){$('dReq').textContent=error.message;return}
  const{data:mo}=await db.from('trip_offers').select('trip_id,price').eq('driver_id',user.id);
  const mine={};(mo||[]).forEach(o=>mine[o.trip_id]=o.price);
  show('vdot',(data||[]).length>0);
+ const ids=(data||[]).map(t=>t.id);
+ if(seenReq===null)seenReq=new Set(ids);
+ else{if(ids.some(i=>!seenReq.has(i)))alertNew();ids.forEach(i=>seenReq.add(i))}
  $('dReq').innerHTML=(data||[]).map(t=>{
   const km=driver.lat!=null&&t.origin_lat!=null?dist(driver.lat,driver.lng,t.origin_lat,t.origin_lng):null,dt=new Date(t.created_at),dl=t.service==='delivery';
   const sg=sugg(dist(t.origin_lat,t.origin_lng,t.destination_lat,t.destination_lng)*1.3),my=mine[t.id];
