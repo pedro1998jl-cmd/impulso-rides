@@ -1,13 +1,13 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#02062a">
+<meta name="theme-color" content="#14b8a6">
 <meta name="description" content="IMPULSO RIDES. Moto-taxi y delivery.">
 <link rel="manifest" href="./manifest.json"><link rel="icon" href="./icon.svg" type="image/svg+xml">
 <title>IMPULSO RIDES</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
-:root{--t:#2fd0aa;--ink:#02062a;--pk:#e0245e;--bg:#fcfcfd;--p:#fff;--p2:#f1f1f5;--ln:#dedee6;--m:#6b6b76;--g:#2fd0aa}
+:root{--t:#14b8a6;--ink:#02062a;--pk:#e0245e;--bg:#fcfcfd;--p:#fff;--p2:#f1f1f5;--ln:#dedee6;--m:#6b6b76;--g:#14b8a6}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -27,9 +27,9 @@ h2{font-size:22px;margin:4px 0 12px}h3{font-size:15px;margin:18px 0 8px}
 .chipbar{display:flex;align-items:center;gap:9px;background:#fff;border-radius:30px;padding:5px 16px 5px 5px;box-shadow:0 4px 18px #0002}
 #auth{min-height:100%;display:flex;flex-direction:column;background:var(--ink)}
 .hero{position:relative;overflow:hidden;padding:calc(38px + env(safe-area-inset-top)) 24px 34px;text-align:center;color:#fff;background:radial-gradient(90% 80% at 50% 0,#0f3d4a,var(--ink))}
-.hero::before{content:"";position:absolute;inset:0;background-image:linear-gradient(#2fd0aa1f 1px,transparent 1px),linear-gradient(90deg,#2fd0aa1f 1px,transparent 1px);background-size:34px 34px;-webkit-mask-image:linear-gradient(#000,transparent);mask-image:linear-gradient(#000,transparent)}
+.hero::before{content:"";position:absolute;inset:0;background-image:linear-gradient(#14b8a61f 1px,transparent 1px),linear-gradient(90deg,#14b8a61f 1px,transparent 1px);background-size:34px 34px;-webkit-mask-image:linear-gradient(#000,transparent);mask-image:linear-gradient(#000,transparent)}
 .hero>*{position:relative}
-.logo{width:84px;height:84px;margin:0 auto 16px;border-radius:50%;background:var(--t);color:var(--ink);display:grid;place-items:center;font-size:34px;font-weight:900;box-shadow:0 12px 40px #2fd0aa55}
+.logo{width:84px;height:84px;margin:0 auto 16px;border-radius:50%;background:var(--t);color:var(--ink);display:grid;place-items:center;font-size:34px;font-weight:900;box-shadow:0 12px 40px #14b8a655}
 .hero h1{font-size:34px;line-height:1.05;margin:0 0 10px}.hero p{margin:0 auto;max-width:300px;color:#b9c2d6}
 .feat{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:18px}.feat span{background:#ffffff1a;padding:7px 13px;border-radius:20px;font-size:13px;font-weight:700}
 .box{flex:1;width:100%;max-width:480px;margin:0 auto;background:var(--bg);border-radius:32px 32px 0 0;padding:26px 22px calc(28px + env(safe-area-inset-bottom))}
@@ -88,10 +88,69 @@ button.mi{display:flex;justify-content:space-between;width:100%;background:none;
 @media(prefers-reduced-motion:no-preference){.sheet{transition:height .25s cubic-bezier(.2,.8,.2,1)}}
 .offer{display:flex;gap:8px;align-items:center;margin-top:10px}.offer .search{margin:0;flex:1}.offer button{width:48px;height:48px;padding:0;font-size:24px;border-radius:50%;flex:none}
 .qbox{background:#e9fbf6;border-radius:16px;padding:8px 14px;margin-top:10px}
-</style></head><body>
+</style><style id="skin">
+:root{--t:#14b8a6;--tD:#0c8f84;--tL:#e2f7f4;--ink:#06152b;--bg:#fff;--p2:#f1f6f6;--ln:#e0eae9;--g:#14b8a6;--m:#66737f}
+body{background:#fff}
+button,.btn{background:linear-gradient(135deg,var(--t),var(--tD));color:#fff;box-shadow:0 6px 16px #14b8a640}
+button.s,.btn.s,.btn.w{background:var(--p2);color:var(--ink);box-shadow:none}
+button.d{background:#fde8ef;color:var(--pk);box-shadow:none}
+.btn.g{background:linear-gradient(135deg,#25d366,#0fa04c);color:#fff}
+.sugs button,button.nv,button.mi,.seg button,button.chip,.out2,.top .out,button.s{box-shadow:none}
+.top .out{box-shadow:0 4px 18px #0002}
+.out2{border-color:var(--t);color:var(--tD)}
+button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible{outline-color:var(--t)}
+input,select{border-color:var(--ln);background:#fff}
+input:focus,select:focus{border-color:var(--t);box-shadow:0 0 0 3px #14b8a622;outline:0}
+/* entrada */
+#auth{background:#fff}
+.hero{background:#fff;color:var(--ink);padding-bottom:22px}
+.hero::before{background:repeating-linear-gradient(115deg,transparent 0 26px,#14b8a61c 26px 31px);-webkit-mask-image:linear-gradient(#000,transparent 80%);mask-image:linear-gradient(#000,transparent 80%)}
+.hero::after{content:"";position:absolute;right:-70px;top:-60px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,#14b8a640,transparent 70%)}
+.hero h1{font-size:30px;font-weight:900;letter-spacing:-.5px}.hero h1 em{font-style:normal;color:var(--tD)}
+.hero p{color:var(--m)}
+.wm{display:inline-flex;flex-direction:column;align-items:stretch;margin:6px auto 22px}
+.wm .w1{font-size:54px;line-height:.95;font-weight:900;font-style:italic;letter-spacing:-2.5px;color:var(--ink)}
+.wm .w2{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:3px}
+.wm .w2 i{display:block;width:84px;height:14px;background:linear-gradient(var(--t),var(--t)) 0 0/100% 4px no-repeat,linear-gradient(var(--t),var(--t)) 14px 9px/76% 4px no-repeat}
+.wm .w2 b{background:linear-gradient(135deg,var(--t),var(--tD));color:#fff;font-style:italic;font-weight:900;font-size:32px;letter-spacing:-.5px;padding:0 18px 0 14px;border-radius:14px 16px 16px 16px;line-height:1.25;box-shadow:0 8px 20px #14b8a655}
+.wm small{display:block;text-align:center;margin-top:9px;font-size:10px;letter-spacing:3px;font-weight:700;color:var(--m)}
+.feat span{background:var(--tL);color:var(--tD)}
+.box{background:#fff;box-shadow:0 -12px 40px #06152b14}
+/* mapa y barras */
+.mark{background:linear-gradient(135deg,var(--t),var(--tD));color:#fff}
+.chipbar{border:2px solid var(--tL);box-shadow:0 6px 20px #0002}
+.sheet{border:0;border-top:4px solid var(--t);background:#fff}.grab{background:#fff}.grab::after{background:#cfe3e0}
+button.chip{border-color:var(--ln)}
+button.chip.on{border-color:var(--t);background:var(--tL);box-shadow:0 4px 14px #14b8a630}
+.search:focus-within{border-color:var(--t);box-shadow:0 0 0 3px #14b8a622}
+.dot.a{border-color:var(--t)}
+.tl{color:var(--tD)!important}.qbox{background:var(--tL);border:1px solid #b5ebe4}
+.pill.on{background:var(--tL);color:var(--tD)}
+.bdg{background:var(--t);color:#fff}.bdg.w{background:#ffd9a0;color:#6b4300}
+.stat{color:var(--tD)}.lk{color:var(--tD)}
+.card{border:1px solid var(--ln);box-shadow:0 6px 20px #06152b0f}
+#dReq .card{border-left:5px solid var(--t)}
+/* motorizado */
+.stp{border:2px solid var(--tL);box-shadow:0 6px 20px #0003}
+.sd.on{background:var(--t);box-shadow:0 0 0 4px #14b8a633}
+#onb{background:linear-gradient(135deg,var(--t),var(--tD));box-shadow:0 10px 28px #14b8a666}
+#onb.off{background:linear-gradient(135deg,#e8396f,#b8154a);box-shadow:0 10px 28px #e0245e55}
+.float{border-top:4px solid var(--t)}
+.nav{border:0;box-shadow:0 -6px 30px #06152b1f}
+button.nv{color:#7b8791}button.nv.on{color:var(--tD)}
+button.nv.on::after{content:"";position:absolute;top:-11px;width:30px;height:4px;border-radius:4px;background:var(--t)}
+.page{background:#fff}
+.ghd{background:linear-gradient(160deg,var(--t),var(--tD))}
+.gt{font-size:46px;letter-spacing:-1px}
+.seg{background:#e6f3f1}.seg button.on{background:#fff;color:var(--tD);box-shadow:0 2px 8px #0001}
+button.mi span{color:var(--tD)}
+#admin .item{border-color:var(--ln)}
+@media(prefers-reduced-motion:no-preference){.sd.on{animation:pu 1.8s infinite}@keyframes pu{50%{box-shadow:0 0 0 7px #14b8a614}}}
+</style>
+</head><body>
 
 <section id="auth">
- <div class="hero"><div class="logo">IR</div><h1>Muévete con Impulso</h1><p>Moto-taxi y delivery en tu ciudad, en minutos.</p>
+ <div class="hero"><div class="wm"><span class="w1">IMPULSO</span><span class="w2"><i></i><b>RIDES</b></span><small>MOVILIDAD PRIVADA &amp; DELIVERY</small></div><h1>Muévete con <em>Impulso</em></h1><p>Moto-taxi y delivery en tu ciudad, en minutos.</p>
   <div class="feat"><span>🏍️ Moto-taxi</span><span>📦 Delivery</span><span>⚡ Rápido</span></div></div>
  <div class="box">
   <h2>Bienvenido</h2>
@@ -286,7 +345,7 @@ function locate(){
  $('orig').textContent='Buscando tu ubicación...';
  navigator.geolocation.getCurrentPosition(p=>{
   me={lat:p.coords.latitude,lng:p.coords.longitude};$('orig').textContent='Mi ubicación actual';say('cmsg','');
-  if(!cur)drawPts([{...me,c:'#2fd0aa'},dest&&{...dest,c:'#e0245e'}],!!dest);
+  if(!cur)drawPts([{...me,c:'#14b8a6'},dest&&{...dest,c:'#e0245e'}],!!dest);
  },e=>{$('orig').textContent='Sin ubicación';say('cmsg','No se pudo obtener el GPS: '+e.message,1)},{enableHighAccuracy:true,timeout:15000});
 }
 $('go').onclick=async()=>{
@@ -333,7 +392,7 @@ async function reverseName(lat,lng){
 async function setDest(lat,lng,label,ok,fit){
  dest={lat,lng,label:label||'Punto marcado en el mapa'};destOK=!!ok;show('sugs',false);
  if(label)$('dest').value=label;
- drawPts([me&&{...me,c:'#2fd0aa'},{...dest,c:'#e0245e',drag:true}],true,!fit);
+ drawPts([me&&{...me,c:'#14b8a6'},{...dest,c:'#e0245e',drag:true}],true,!fit);
  if(fit)map.setView([lat,lng],17);
  show('cfm',!destOK);
  say('cmsg',destOK?'':'Revisa que el pin rojo esté justo donde vas. Muévelo o toca el mapa para corregirlo y luego confirma.');
@@ -376,7 +435,7 @@ async function loadClient(){
  }
  $('cTrip').innerHTML=`<div class="stat">${ST[t.status]}</div>${route(t)}${oh}${who(ct,'Tu motorizado')}${t.status!=='in_progress'?`<button class="d" style="width:100%;margin-top:8px" onclick="cancelTrip('${t.id}')">Cancelar viaje</button>`:''}`;
  const s=t.id+t.status+(dp?dp.lat+','+dp.lng:'');
- if(s!==sig){sig=s;drawPts([{lat:t.origin_lat,lng:t.origin_lng,c:'#2fd0aa'},{lat:t.destination_lat,lng:t.destination_lng,c:'#e0245e'},dp&&{...dp,c:'#02062a'}],true)}
+ if(s!==sig){sig=s;drawPts([{lat:t.origin_lat,lng:t.origin_lng,c:'#14b8a6'},{lat:t.destination_lat,lng:t.destination_lng,c:'#e0245e'},dp&&{...dp,c:'#02062a'}],true)}
 }
 window.cancelTrip=async id=>{
  if(!confirm('¿Cancelar este viaje?'))return;
@@ -425,7 +484,7 @@ async function loadDriver(){
   <button style="width:100%;margin-top:8px" onclick="advance('${t.id}','${acc?'in_progress':'completed'}')">${acc?'Iniciar viaje':'Finalizar viaje'}</button>`;
   $('dReq').innerHTML='<div class="empty">Termina tu viaje actual para ver más solicitudes.</div>';show('vdot',false);seenReq=null;
   const s=t.id+t.status;
-  if(s!==sig){sig=s;drawPts([{lat:t.origin_lat,lng:t.origin_lng,c:'#2fd0aa'},{lat:t.destination_lat,lng:t.destination_lng,c:'#e0245e'},{lat:d.lat,lng:d.lng,c:'#02062a'}],true)}
+  if(s!==sig){sig=s;drawPts([{lat:t.origin_lat,lng:t.origin_lng,c:'#14b8a6'},{lat:t.destination_lat,lng:t.destination_lng,c:'#e0245e'},{lat:d.lat,lng:d.lng,c:'#02062a'}],true)}
  }else{
   if(ok&&d.online)await loadReq();
   else{$('dReq').innerHTML='<div class="empty">Conéctate para ver los viajes disponibles.</div>';show('vdot',false);seenReq=null}
