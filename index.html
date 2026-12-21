@@ -55,7 +55,7 @@ button.chip.on{border-color:var(--t);background:#e9fbf6}
 .at{text-align:center;color:#999;font-size:11px;margin:14px 0 0}
 .card{background:var(--p);border:1px solid var(--ln);border-radius:22px;padding:14px 16px;margin:10px 0;box-shadow:0 2px 10px #0000000d}
 .kv{display:flex;justify-content:space-between;padding:4px 0;color:var(--m)}.kv b{color:var(--ink)}.tl{color:#16b08a!important}
-.av{width:52px;height:52px;border-radius:50%;background:var(--p2);display:grid;place-items:center;font-size:22px;font-weight:800;flex:none}
+.av{width:52px;height:52px;border-radius:50%;background:var(--p2);display:grid;place-items:center;font-size:22px;font-weight:800;flex:none;overflow:hidden}.av img,.mark img{width:100%;height:100%;object-fit:cover;display:block}.mark{overflow:hidden}.wr{display:flex;align-items:center;gap:12px;min-width:0}
 .card hr{border:0;border-top:1px solid var(--ln);margin:8px 0}
 .card .btn,.card .out2{display:block;width:100%;margin-top:10px;padding:16px}
 .out2{background:#fff;color:var(--ink);border:2px solid var(--ink)}
@@ -113,7 +113,7 @@ button.mi{display:flex;justify-content:space-between;width:100%;background:none;
 
 <section id="home" class="hidden">
  <div id="map"></div>
- <div class="top" id="topC"><div class="chipbar"><div class="mark">IR</div><b id="who"></b></div><button class="s out">Salir</button></div>
+ <div class="top" id="topC"><div class="chipbar"><div class="mark" id="cMark" onclick="pickPhoto()">IR</div><b id="who"></b><button class="s sm" onclick="pickPhoto()" aria-label="Cambiar foto">📷</button></div><button class="s out">Salir</button></div>
 
  <div class="sheet hidden" id="cBox"><div class="grab"></div>
   <div id="cForm">
@@ -156,6 +156,8 @@ button.mi{display:flex;justify-content:space-between;width:100%;background:none;
   </nav>
  </div>
 </section>
+
+<input type="file" id="avIn" accept="image/*" class="hidden">
 
 <section id="admin" class="hidden">
  <div class="ah"><div class="chipbar"><div class="mark">IR</div><b>Administración</b></div><button class="s out">Salir</button></div>
@@ -243,7 +245,7 @@ async function enterApp(u){
  profile=p;show('auth',false);
  if(p.role==='admin'){show('admin');loadAdmin();setInterval(loadAdmin,15000);return}
  show('home');initMap();
- $('who').textContent=p.full_name;
+ $('who').textContent=p.full_name;paintMark();
  show('cBox',p.role==='client');show('topC',p.role==='client');show('dBox',p.role==='driver');
  if(p.role==='client'){locate();await loadClient();poll(loadClient);startRT(loadClient,[{event:'*',schema:'public',table:'trips',filter:'client_id=eq.'+user.id},{event:'*',schema:'public',table:'trip_offers'}])}
  else{await loadDriver();setTab('inicio');poll(loadDriver);setInterval(()=>{if(driver&&driver.status==='approved'&&driver.online)pushLoc()},15000);if(driver&&driver.status==='approved'&&driver.online)pushLoc();startRT(loadDriver,[{event:'*',schema:'public',table:'trips'},{event:'*',schema:'public',table:'trip_offers'}])}
@@ -267,7 +269,8 @@ function drawPts(pts,line){
 async function contact(id){
  try{const{data,error}=await db.rpc('get_trip_contact',{p_trip_id:id});return error?null:(data&&data[0])||null}catch(e){return null}
 }
-const who=(c,label)=>c?`<div class="row"><div><div class="m">${label}</div><b>${esc(c.full_name)}</b></div><div class="acts"><a class="btn s" href="tel:${tel(c.phone)}">Llamar</a><a class="btn g" target="_blank" rel="noopener" href="https://wa.me/${wa(c.phone)}">WhatsApp</a></div></div>`:'';
+const avatar=(url,name,sz)=>{const ini=((name||'?').trim()[0]||'?').toUpperCase();return `<div class="av"${sz?` style="width:${sz}px;height:${sz}px;font-size:${Math.round(sz*.42)}px"`:''}>${url?`<img src="${esc(url)}" alt="" data-i="${esc(ini)}" onerror="this.parentNode.textContent=this.dataset.i">`:esc(ini)}</div>`};
+const who=(c,label)=>c?`<div class="row"><div class="wr">${avatar(c.avatar_url,c.full_name,46)}<div><div class="m">${label}</div><b>${esc(c.full_name)}</b></div></div><div class="acts"><a class="btn s" href="tel:${tel(c.phone)}">Llamar</a><a class="btn g" target="_blank" rel="noopener" href="https://wa.me/${wa(c.phone)}">WhatsApp</a></div></div>`:'';
 const route=t=>`<div class="rt"><i class="dot a"></i><span>${esc(t.origin)}</span></div><div class="rt"><i class="dot b"></i><span>${esc(t.destination)}</span></div><div class="row"><b class="big">${money(t.price)}</b><span class="pill">Efectivo</span></div>`;
 
 /* ---------- Cliente ---------- */
@@ -322,7 +325,7 @@ $('dest').onchange=async()=>{
 };
 async function offersHtml(id){
  const{data}=await db.rpc('get_trip_offers',{p_trip_id:id});
- const h=(data||[]).map(o=>`<div class="card mv"><div><b>${esc(o.full_name)}</b><div class="m">${esc(o.moto_model||'Moto')}</div></div><div style="text-align:right"><b class="big">${money(o.price)}</b><button class="sm" style="display:block;margin:6px 0 0 auto" onclick="acceptOffer('${o.offer_id}')">Aceptar</button></div></div>`).join('');
+ const h=(data||[]).map(o=>`<div class="card mv"><div class="wr">${avatar(o.avatar_url,o.full_name,46)}<div><b>${esc(o.full_name)}</b><div class="m">${esc(o.moto_model||'Moto')}</div></div></div><div style="text-align:right"><b class="big">${money(o.price)}</b><button class="sm" style="display:block;margin:6px 0 0 auto" onclick="acceptOffer('${o.offer_id}')">Aceptar</button></div></div>`).join('');
   return '<h3>Ofertas de motorizados</h3>'+(h||'<div class="m">Esperando ofertas. Un motorizado puede aceptar tu precio o proponerte otro.</div>');
 }
 window.acceptOffer=async id=>{const{error}=await db.rpc('accept_offer',{p_offer_id:id});if(error)alert(error.message);sig='';loadClient()};
@@ -450,9 +453,37 @@ async function loadGan(){
  $('gSum').innerHTML=`<div class="kv"><span>Hoy</span><b class="tl">${money(sum(hoy))}</b></div><div class="kv"><span>Viajes del mes</span><b>${mo.length}</b></div><div class="kv"><span>Acumulado</span><b>${money(sum(all))}</b></div>`;
  $('gList').innerHTML=mo.map(x=>`<div class="card mv"><div><b>Ganancia de viaje</b><div class="m">ID ${esc(String(x.id).slice(0,8))}<br>${new Date(x.created_at).toLocaleDateString()}</div></div><b class="tl big">+${money(x.price)}</b></div>`).join('')||'<div class="empty">Aún no tienes viajes completados este mes.</div>';
 }
+/* ---------- Foto de perfil ---------- */
+async function shrink(file){
+ const bmp=await createImageBitmap(file);
+ const side=Math.min(bmp.width,bmp.height),sx=(bmp.width-side)/2,sy=(bmp.height-side)/2;
+ const c=document.createElement('canvas');c.width=c.height=400;
+ c.getContext('2d').drawImage(bmp,sx,sy,side,side,0,0,400,400);
+ return await new Promise(r=>c.toBlob(r,'image/jpeg',.85));
+}
+function paintMark(){
+ const m=$('cMark');if(!m||!profile||profile.role!=='client')return;
+ m.innerHTML=profile.avatar_url?`<img src="${esc(profile.avatar_url)}" alt="" onerror="this.parentNode.textContent='IR'">`:'IR';
+}
+window.pickPhoto=()=>$('avIn').click();
+$('avIn').onchange=async e=>{
+ const file=e.target.files[0];e.target.value='';if(!file)return;
+ try{
+  const blob=await shrink(file),old=profile.avatar_url,path=user.id+'/'+Date.now()+'.jpg';
+  const{error}=await db.storage.from('avatars').upload(path,blob,{contentType:'image/jpeg',cacheControl:'31536000'});
+  if(error)throw error;
+  const url=db.storage.from('avatars').getPublicUrl(path).data.publicUrl;
+  const{error:e2}=await db.rpc('set_my_avatar',{p_url:url});
+  if(e2)throw e2;
+  profile.avatar_url=url;
+  if(old){const k=old.split('/avatars/')[1];if(k)db.storage.from('avatars').remove([k])}
+  paintMark();if(profile.role==='driver')renderMenu();
+ }catch(err){alert('No se pudo subir la foto. '+(err.message||''))}
+};
+
 function renderMenu(){
  const ok=driver&&driver.status==='approved';
- $('mProf').innerHTML=`<div class="row" style="justify-content:flex-start;gap:14px"><div class="av">${esc((profile.full_name||'?')[0].toUpperCase())}</div><div><b class="big">${esc(profile.full_name)}</b><div><span class="bdg${ok?'':' w'}">${ok?'Aprobado':'Pendiente'}</span></div><div class="m">${esc(profile.phone||'')}</div></div></div>`;
+ $('mProf').innerHTML=`<div class="row" style="justify-content:flex-start;gap:14px">${avatar(profile.avatar_url,profile.full_name,64)}<div><b class="big">${esc(profile.full_name)}</b><div><span class="bdg${ok?'':' w'}">${ok?'Aprobado':'Pendiente'}</span></div><div class="m">${esc(profile.phone||'')}</div></div></div><button class="s sm" style="margin-top:10px" onclick="pickPhoto()">Cambiar foto</button>`;
  $('mMoto').innerHTML=`<div class="m">Moto</div><b class="big">${esc(driver?.moto_model||'-')}</b>`;
 }
 window.acceptTrip=async id=>{const{error}=await db.rpc('accept_trip',{p_trip_id:id});if(error)alert(error.message);sig='';loadDriver()};
