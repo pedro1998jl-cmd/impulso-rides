@@ -163,6 +163,7 @@ button.mi span{color:var(--tD)}
 .pickbar{position:fixed;left:0;right:0;bottom:0;z-index:700;background:#fff;border-radius:26px 26px 0 0;border-top:4px solid var(--t);padding:16px 18px calc(16px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 34px #0003;display:flex;flex-direction:column;gap:4px}
 .pickbar b{font-size:18px}.pickbar .acts{display:flex;gap:10px;margin-top:10px}.pickbar .acts button:first-child{flex:1}
 </style>
+<style>.stepsb{display:flex;gap:6px;margin:8px 0}.stepsb span{flex:1;text-align:center;padding:8px 4px;border-radius:12px;background:var(--p2);color:var(--m);font-size:12px;font-weight:800}.stepsb span.on{background:var(--t);color:#fff}</style>
 </head><body>
 
 <section id="auth">
@@ -202,9 +203,10 @@ button.mi span{color:var(--tD)}
    
    <button id="cfm" class="hidden" style="width:100%;margin-top:10px" type="button">✓ Confirmar destino</button>
    <div class="search" style="margin-top:8px"><span>🏠</span><input id="ref" maxlength="80" placeholder="Referencia: casa azul, portón negro..." aria-label="Referencia del lugar"></div>
-   <div id="qinfo" class="qbox hidden"><div class="kv"><span>Distancia</span><b id="qkm"></b></div><div class="kv"><span>Precio sugerido</span><b id="qsug" class="tl"></b></div></div>
-      <div class="offer"><button class="s" id="pm" aria-label="Bajar precio">−</button><div class="search"><span>💵</span><input id="price" type="number" min="0.01" step="0.01" placeholder="Tu precio (USD)" aria-label="Tu precio en dólares"></div><button class="s" id="pp" aria-label="Subir precio">+</button></div>
-   <div class="m" style="margin-top:6px">Ofrece tu precio: el motorizado puede aceptarlo o proponerte otro.</div>
+   <div id="qinfo" class="qbox hidden"><div class="kv"><span>Distancia</span><b id="qkm"></b></div><div class="kv"><span>Precio estimado</span><b id="qsug" class="tl"></b></div></div>
+      <div class="offer hidden"><button class="s" id="pm" aria-label="Bajar precio">−</button><div class="search"><span>💵</span><input id="price" type="number" min="0.01" step="0.01" placeholder="Tu precio (USD)" aria-label="Tu precio en dólares"></div><button class="s" id="pp" aria-label="Subir precio">+</button></div>
+   <div class="search" style="margin-top:8px"><span>📌</span><input id="oref" maxlength="80" placeholder="¿Dónde te recojo? Ej: frente a la panadería" aria-label="Referencia de recogida"></div>
+   <div class="m" style="margin-top:8px">El motorizado te dirá el precio. Si no te sirve, podrás proponer el tuyo.</div>
    <button id="go" style="width:100%;margin-top:14px;font-size:16px;padding:17px">Solicitar viaje</button>
    <div id="cmsg" class="hint" role="status"></div>
    <h3>Tus últimos viajes</h3><div id="hist"></div>
@@ -214,7 +216,7 @@ button.mi span{color:var(--tD)}
  </div>
 
  <div id="dBox" class="hidden">
-  <div class="dtop" id="dTop"><div id="dstate" class="stp"></div>
+  <div class="dtop" id="dTop"><div id="dstate" class="stp"></div><div id="dStats" class="stp hidden" style="margin-top:8px;font-size:14px;font-weight:800"></div>
    <div id="pend" class="note hidden">Tu solicitud está pendiente. El administrador debe aprobarte antes de que puedas conectarte.</div>
    <div id="dmsg" class="hint" role="status"></div></div>
   <div id="cta" class="cta"><button id="onb">Conectarse</button></div>
@@ -371,17 +373,18 @@ function locate(){
 }
 $('go').onclick=async()=>{
  if(!me){say('cmsg','Activa tu ubicación para continuar.',1);return}
- const price=Number($('price').value);
+ const price=Number($('price').value)||MIN_PRECIO;
  const typed=$('dest').value.trim(),ref=$('ref').value.trim();
  if(!dest&&!typed){say('cmsg','Escribe a dónde vas.',1);return}
- if(!(price>0)){say('cmsg','Indica un precio mayor a 0.',1);return}
  if(!dest&&!ref){say('cmsg','No encontramos el punto exacto: escribe una referencia clara (calle, casa, color) para el motorizado.',1);return}
  const text=(dest?dest.label:typed)+(ref?' · Ref: '+ref:'');
  $('go').disabled=true;say('cmsg','Enviando solicitud...');
+ let mn=await reverseName(me.lat,me.lng);if(mn==='Punto marcado en el mapa')mn='Ubicación GPS';
+ const orf=$('oref').value.trim(),otext=(orf?orf+' · ':'')+mn;
  try{
-  const{error}=await db.from('trips').insert({client_id:user.id,service:svc,origin:`Mi ubicación (${me.lat.toFixed(5)}, ${me.lng.toFixed(5)})`,destination:text,origin_lat:me.lat,origin_lng:me.lng,destination_lat:dest?dest.lat:null,destination_lng:dest?dest.lng:null,price,status:'requested',payment_method:'cash'});
+  const{error}=await db.from('trips').insert({client_id:user.id,service:svc,origin:otext,destination:text,origin_lat:me.lat,origin_lng:me.lng,destination_lat:dest?dest.lat:null,destination_lng:dest?dest.lng:null,price,status:'requested',payment_method:'cash'});
   if(error)throw error;
-  $('dest').value='';$('ref').value='';$('price').value='';dest=null;destOK=false;show('qinfo',false);show('cfm',false);show('sugs',false);say('cmsg','');sig='';await loadClient();
+  $('dest').value='';$('ref').value='';$('oref').value='';$('price').value='';dest=null;destOK=false;show('qinfo',false);show('cfm',false);show('sugs',false);say('cmsg','');sig='';await loadClient();
  }catch(e){say('cmsg',e.message||String(e),1)}
  $('go').disabled=false;
 };
@@ -453,7 +456,7 @@ $('dest').onchange=async()=>{
 async function offersHtml(id){
  const{data}=await db.rpc('get_trip_offers',{p_trip_id:id});
  const h=(data||[]).map(o=>`<div class="card mv"><div class="wr">${avatar(o.avatar_url,o.full_name,46)}<div><b>${esc(o.full_name)}</b><div class="m">${esc(o.moto_model||'Moto')}</div></div></div><div style="text-align:right"><b class="big">${money(o.price)}</b><button class="sm" style="display:block;margin:6px 0 0 auto" onclick="acceptOffer('${o.offer_id}')">Aceptar</button></div></div>`).join('');
-  return '<h3>Ofertas de motorizados</h3>'+(h||'<div class="m">Esperando ofertas. Un motorizado puede aceptar tu precio o proponerte otro.</div>');
+  return '<h3>Precios de motorizados</h3>'+(h||'<div class="m">Esperando que un motorizado te diga su precio. También puedes proponer el tuyo abajo.</div>');
 }
 window.acceptOffer=async id=>{const{error}=await db.rpc('accept_offer',{p_offer_id:id});if(error)alert(error.message);sig='';loadClient()};
 async function loadClient(){
@@ -464,15 +467,18 @@ async function loadClient(){
  $('hist').innerHTML=(data||[]).filter(x=>!LIVE.includes(x.status)).slice(0,4).map(x=>`<div class="row"><div><b>${esc(x.destination)}</b><div class="m">${new Date(x.created_at).toLocaleDateString()}</div></div><div style="text-align:right">${money(x.price)}<div class="pill">${ST[x.status]||esc(x.status)}</div></div></div>`).join('')||'<div class="m">Aquí verás tus viajes anteriores.</div>';
  watchDriver(t&&t.driver_id||null);
  if(!t)return;
- let ct=null,dp=null,oh='';if(t.status==='requested')oh=await offersHtml(t.id);
+ const ccEl=$('cc');if(ccEl&&t.status==='requested'&&(document.activeElement===ccEl||ccEl.value))return;
+ let ct=null,dp=null,oh='';
+ const cb=t.status==='requested'?`<div class="card" style="margin-top:10px"><b>¿Muy caro? Propón tu precio</b><div class="m">${t.client_counter!=null?'Tu propuesta: <b>'+money(t.client_counter)+'</b>. Esperando respuesta del motorizado.':'El motorizado decide si lo acepta.'}</div><div class="offer" style="margin-top:8px"><div class="search"><span>💵</span><input id="cc" type="number" min="0.01" step="0.01" placeholder="Tu precio (USD)"></div><button onclick="counter('${t.id}')">Enviar</button></div></div>`:'';if(t.status==='requested')oh=await offersHtml(t.id);
  if(t.status!=='requested'){
   ct=await contact(t.id);
   const{data:d}=await db.from('drivers').select('lat,lng').eq('id',t.driver_id).maybeSingle();dp=d;
  }
- $('cTrip').innerHTML=`<div class="stat">${ST[t.status]}</div>${route(t)}${oh}${who(ct,'Tu motorizado')}${t.status!=='in_progress'?`<button class="d" style="width:100%;margin-top:8px" onclick="cancelTrip('${t.id}')">Cancelar viaje</button>`:''}`;
+ $('cTrip').innerHTML=`<div class="stat">${t.status==='requested'?'Buscando motorizado...':ST[t.status]}</div>${route(t)}${oh}${cb}${who(ct,'Tu motorizado')}${t.status!=='in_progress'?`<button class="d" style="width:100%;margin-top:8px" onclick="cancelTrip('${t.id}')">Cancelar viaje</button>`:''}`;
  const s=t.id+t.status+(dp?dp.lat+','+dp.lng:'');
  if(s!==sig){sig=s;drawPts([{lat:t.origin_lat,lng:t.origin_lng,c:'#14b8a6'},{lat:t.destination_lat,lng:t.destination_lng,c:'#e0245e'},dp&&{...dp,c:'#02062a'}],true)}
 }
+window.counter=async id=>{const v=Number(String($('cc').value).replace(',','.'));if(!(v>0)){alert('Escribe un precio mayor a 0.');return}const{error}=await db.rpc('client_counter_offer',{p_trip_id:id,p_price:v});if(error)alert(error.message);sig='';loadClient()};
 window.cancelTrip=async id=>{
  if(!confirm('¿Cancelar este viaje?'))return;
  const{error}=await db.rpc('cancel_trip',{p_trip_id:id});if(error)alert(error.message);
@@ -509,13 +515,13 @@ async function loadDriver(){
  show('pend',!ok);
  $('dstate').innerHTML='<small>Estado</small><b><i class="sd'+(ok&&d.online?' on':'')+'"></i>'+(ok?(d.online?'Conectado':'Desconectado'):'Pendiente')+'</b>';
  $('onb').disabled=!ok;$('onb').textContent=d.online?'Desconectarse':'Conectarse';$('onb').classList.toggle('off',!!d.online);
-  const{data:mine}=await db.from('trips').select('*').eq('driver_id',user.id).order('created_at',{ascending:false}).limit(10);
+  const{data:mine}=await db.from('trips').select('*').eq('driver_id',user.id).order('created_at',{ascending:false}).limit(40);
  const t=(mine||[]).find(x=>x.status==='accepted'||x.status==='in_progress');dtrip=t||null;
  say('dmsg',ok&&!d.online&&!t?'Conéctate para recibir viajes.':'');
  if(t){
   const acc=t.status==='accepted',ct=await contact(t.id);
   const tg=acc?`${t.origin_lat},${t.origin_lng}`:gdest(t);
-  $('dTrip').innerHTML=`<div class="stat">${acc?'Ve a buscar al cliente':'Lleva al cliente a su destino'}</div>${route(t)}${who(ct,'Cliente')}
+  $('dTrip').innerHTML=`<div class="stat">${acc?'Ve a buscar al cliente':'Lleva al cliente a su destino'}</div><div class="stepsb"><span class="${acc?'on':''}">1 · Ir al cliente</span><span class="${acc?'':'on'}">2 · Llevarlo</span><span>3 · Finalizar</span></div>${route(t)}${who(ct,'Cliente')}
   <a class="btn w" style="display:block;margin-top:8px" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${tg}&travelmode=driving">Abrir navegación</a>
   <button style="width:100%;margin-top:8px" onclick="advance('${t.id}','${acc?'in_progress':'completed'}')">${acc?'Iniciar viaje':'Finalizar viaje'}</button>`;
   $('dReq').innerHTML='<div class="empty">Termina tu viaje actual para ver más solicitudes.</div>';show('vdot',false);seenReq=null;
@@ -526,6 +532,7 @@ async function loadDriver(){
   else{$('dReq').innerHTML='<div class="empty">Conéctate para ver los viajes disponibles.</div>';show('vdot',false);seenReq=null}
   const s='idle'+d.lat;if(s!==sig){sig=s;drawPts([{lat:d.lat,lng:d.lng,c:'#02062a'}])}
  }
+ {const on=ok&&d.online&&!t;show('dStats',on);if(on){const t0=new Date();t0.setHours(0,0,0,0);const dn=(mine||[]).filter(x=>x.status==='completed'&&new Date(x.updated_at||x.created_at)>=t0),n=window.reqN||0;$('dStats').textContent=`Hoy: ${money(dn.reduce((q,x)=>q+Number(x.price||0),0))} · ${dn.length} viaje${dn.length===1?'':'s'} · ${n} solicitud${n===1?'':'es'}`}}
  vis();
 }
 /* ---------- Alerta de viajes nuevos (sonido + vibración) ---------- */
@@ -546,19 +553,20 @@ async function loadReq(){
  if(error){$('dReq').textContent=error.message;return}
  const{data:mo}=await db.from('trip_offers').select('trip_id,price').eq('driver_id',user.id);
  const mine={};(mo||[]).forEach(o=>mine[o.trip_id]=o.price);
- show('vdot',(data||[]).length>0);
+ show('vdot',(data||[]).length>0);window.reqN=(data||[]).length;
  const ids=(data||[]).map(t=>t.id);
  if(seenReq===null)seenReq=new Set(ids);
  else{if(ids.some(i=>!seenReq.has(i)))alertNew();ids.forEach(i=>seenReq.add(i))}
  $('dReq').innerHTML=(data||[]).map(t=>{
   const km=driver.lat!=null&&t.origin_lat!=null?dist(driver.lat,driver.lng,t.origin_lat,t.origin_lng):null,dt=new Date(t.created_at),dl=t.service==='delivery';
   const sg=hasD(t)?sugg(dist(t.origin_lat,t.origin_lng,t.destination_lat,t.destination_lng)*1.3):Number(t.price),my=mine[t.id];
-  return `<div class="card"><div class="row"><div class="av">${dl?'📦':'🏍️'}</div><div style="flex:1"><b class="big">${dl?'Delivery':'Moto-taxi'}</b><div class="m">${km!=null?km.toFixed(1)+' km de ti':''}</div></div></div>
-  <div class="kv"><span>Oferta del cliente</span><b class="tl big">${money(t.price)}</b></div><div class="kv"><span>Precio sugerido</span><b>${money(sg)}</b></div>${my!=null?`<div class="kv"><span>Tu oferta</span><b>${money(my)}</b></div>`:''}<div class="kv"><span>Hora</span><b>${dt.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</b></div><hr>
-  <div class="rt"><i class="dot a"></i><span><small>Origen</small>${esc(t.origin)}</span></div><div class="rt"><i class="dot b"></i><span><small>Destino</small>${esc(t.destination)}<br><a class="lk" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${gdest(t)}">📍 Ver destino en Google Maps</a></span></div>
+  const cc=t.client_counter!=null;
+  return `<div class="card"><div class="row"><div class="av">${dl?'📦':'🏍️'}</div><div style="flex:1"><b class="big">${dl?'Delivery':'Moto-taxi'}</b><div class="m">${km!=null&&km>=0.1?km.toFixed(1)+' km hasta el cliente · ':''}${dt.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</div></div><div style="text-align:right"><b class="tl big">${money(cc?t.client_counter:sg)}</b><div class="m">${cc?'Contraoferta del cliente':'Precio sugerido'}</div></div></div>
+  ${my!=null?`<div class="kv"><span>Tu precio</span><b>${money(my)} · esperando al cliente</b></div>`:''}<hr>
+  <div class="rt"><i class="dot a"></i><span><small>Recoger en</small>${esc(t.origin)}</span></div><div class="rt"><i class="dot b"></i><span><small>Destino</small>${esc(t.destination)}<br><a class="lk" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${gdest(t)}">📍 Ver destino en Google Maps</a></span></div>
   <a class="btn s" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=${t.origin_lat},${t.origin_lng}&destination=${gdest(t)}&travelmode=driving">Ver ruta</a>
-  <button onclick="acceptTrip('${t.id}')" style="display:block;width:100%;margin-top:10px;padding:16px">Aceptar por ${money(t.price)}</button>
-  <button class="out2" onclick="offerTrip('${t.id}',${sg})">${my!=null?'Cambiar mi oferta':'Ofertar otro precio'}</button></div>`}).join('')||'<div class="empty">No hay viajes disponibles por ahora. La lista se actualiza sola.</div>';
+  ${cc?`<button onclick="acceptTrip('${t.id}')" style="display:block;width:100%;margin-top:10px;padding:16px">Aceptar ${money(t.client_counter)}</button>`:''}
+  <button class="${cc?'out2':''}" style="display:block;width:100%;margin-top:10px;padding:16px" onclick="offerTrip('${t.id}',${sg})">${my!=null?'Cambiar mi precio':'Poner mi precio'}</button></div>`}).join('')||'<div class="empty">No hay viajes disponibles por ahora. La lista se actualiza sola.</div>';
 }
 window.offerTrip=async(id,def)=>{
  const v=prompt('¿Cuánto cobras por este viaje? (USD)',Number(def).toFixed(2));if(v===null)return;
@@ -630,7 +638,7 @@ function renderMenu(){
 window.acceptTrip=async id=>{const{error}=await db.rpc('accept_trip',{p_trip_id:id});if(error)alert(error.message);sig='';loadDriver()};
 let advBusy=false;
 window.advance=async(id,s)=>{
- if(advBusy)return;advBusy=true;
+ if(advBusy)return;if(!confirm(s==='completed'?'¿Finalizar el viaje?':'¿Ya recogiste al cliente? Iniciar viaje'))return;advBusy=true;
  try{const{error}=await db.rpc('driver_advance_trip',{p_trip_id:id,p_new_status:s});if(error)alert(error.message)}
  finally{advBusy=false}
  sig='';loadDriver()};
