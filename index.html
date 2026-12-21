@@ -147,6 +147,22 @@ button.mi span{color:var(--tD)}
 #admin .item{border-color:var(--ln)}
 @media(prefers-reduced-motion:no-preference){.sd.on{animation:pu 1.8s infinite}@keyframes pu{50%{box-shadow:0 0 0 7px #14b8a614}}}
 </style>
+<style id="skin2">
+.hero2{position:fixed;inset:0;z-index:5;background:linear-gradient(160deg,#1ccdb9,#0c8f84);overflow:hidden;display:flex;justify-content:center;padding-top:calc(84px + env(safe-area-inset-top,0px));text-align:center;color:#fff}
+.hero2::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,transparent 0 30px,#ffffff14 30px 36px)}
+.hero2::after{content:"";position:absolute;right:-80px;top:-60px;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,#ffffff40,transparent 70%)}
+.h2in{position:relative;z-index:1;padding:0 18px}
+.hero2 .wm{margin:0 auto 14px}.hero2 .wm .w1{color:#fff;font-size:46px}
+.hero2 .wm .w2 b{background:#fff;color:var(--tD);box-shadow:0 8px 20px #0003;font-size:28px}
+.hero2 .wm .w2 i{background:linear-gradient(#fff,#fff) 0 0/100% 4px no-repeat,linear-gradient(#fff,#fff) 14px 9px/76% 4px no-repeat}
+.hero2 .wm small{color:#ffffffd0}
+.hero2 h2{font-size:24px;font-weight:900;letter-spacing:-.4px;margin:6px 0 12px}
+.hc{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.hc span{background:#ffffff26;border:1px solid #ffffff40;padding:7px 12px;border-radius:20px;font-weight:700;font-size:13px}
+.ride{font-size:34px;margin-top:16px}
+@media(prefers-reduced-motion:no-preference){.ride{animation:rd 3.2s ease-in-out infinite alternate}@keyframes rd{from{transform:translateX(-70px)}to{transform:translateX(70px)}}}
+.pickbar{position:fixed;left:0;right:0;bottom:0;z-index:700;background:#fff;border-radius:26px 26px 0 0;border-top:4px solid var(--t);padding:16px 18px calc(16px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 34px #0003;display:flex;flex-direction:column;gap:4px}
+.pickbar b{font-size:18px}.pickbar .acts{display:flex;gap:10px;margin-top:10px}.pickbar .acts button:first-child{flex:1}
+</style>
 </head><body>
 
 <section id="auth">
@@ -172,6 +188,8 @@ button.mi span{color:var(--tD)}
 
 <section id="home" class="hidden">
  <div id="map"></div>
+ <div id="cHero" class="hero2 hidden"><div class="h2in"><div class="wm"><span class="w1">IMPULSO</span><span class="w2"><i></i><b>RIDES</b></span><small>MOVILIDAD PRIVADA &amp; DELIVERY</small></div><h2>Tu viaje, nuestra prioridad</h2><div class="hc"><span>🏍️ Moto-taxi</span><span>📦 Delivery</span><span>⚡ Rápido</span></div><div class="ride">🏍️💨</div></div></div>
+ <div id="pickBar" class="pickbar hidden"><b>Pon el pin rojo en la puerta exacta</b><span id="pkHint" class="m">Toca el mapa o arrastra el pin. Acerca con dos dedos.</span><div class="acts"><button id="pkOk" type="button">✓ Listo, es aquí</button><button id="pkX" class="s" type="button">Volver</button></div></div>
  <div class="top" id="topC"><div class="chipbar"><div class="mark" id="cMark" onclick="pickPhoto()">IR</div><b id="who"></b><button class="s sm" onclick="pickPhoto()" aria-label="Cambiar foto">📷</button></div><button class="s out">Salir</button></div>
 
  <div class="sheet hidden" id="cBox"><div class="grab"></div>
@@ -181,6 +199,7 @@ button.mi span{color:var(--tD)}
    <div class="rt" style="margin-top:14px"><i class="dot a"></i><span id="orig" class="m">Buscando tu ubicación...</span><button id="loc" class="s sm">Actualizar</button></div>
    <div class="search"><span>📍</span><input id="dest" placeholder="Escribe el destino o toca el mapa" aria-label="Destino" enterkeyhint="search"></div>
    <div id="sugs" class="sugs hidden"></div>
+   <button id="mk" class="s" type="button" style="width:100%;margin-top:8px">📍 Marcar punto exacto en el mapa</button>
    <button id="cfm" class="hidden" style="width:100%;margin-top:10px" type="button">✓ Confirmar destino</button>
    <div class="search" style="margin-top:8px"><span>🏠</span><input id="ref" maxlength="80" placeholder="Referencia: casa azul, portón negro..." aria-label="Referencia del lugar"></div>
    <div id="qinfo" class="qbox hidden"><div class="kv"><span>Distancia</span><b id="qkm"></b></div><div class="kv"><span>Precio sugerido</span><b id="qsug" class="tl"></b></div></div>
@@ -317,7 +336,7 @@ async function enterApp(u){
 const pin=c=>L.divIcon({className:'',html:`<div class="pin" style="background:${c}"></div>`,iconSize:[20,20],iconAnchor:[10,10]});
 function initMap(){
  map=L.map('map',{zoomControl:false,attributionControl:false}).setView([10.18,-68.0],12);
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(map);
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{maxZoom:20,subdomains:'abcd',attribution:'© OpenStreetMap © CARTO'}).addTo(map);
  if(profile.role==='client')map.on('click',e=>{if(cur)return;setDest(e.latlng.lat,e.latlng.lng,null,true,false)});
 }
 function drawPts(pts,line,nofit){
@@ -376,6 +395,21 @@ async function quote(){
 const adj=d=>{const v=Number($('price').value)||sug||MIN_PRECIO;$('price').value=Math.max(.1,v+d).toFixed(2)};
 $('pm').onclick=()=>adj(-.1);$('pp').onclick=()=>adj(.1);
 /* ---------- Destino exacto (buscar, elegir, mover el pin y confirmar) ---------- */
+let picking=false;
+function heroSync(){show('cHero',!!profile&&profile.role==='client'&&!cur&&!picking)}
+function startPick(){
+ picking=true;heroSync();show('cBox',false);show('pickBar',true);$('pkHint').textContent='Toca el mapa o arrastra el pin. Acerca con dos dedos.';
+ if(dest)map.setView([dest.lat,dest.lng],17);
+ else if(me){map.setView([me.lat,me.lng],16);drawPts([{...me,c:'#14b8a6'}],false,true)}
+}
+function endPick(){picking=false;show('pickBar',false);show('cBox',true);heroSync()}
+$('mk').onclick=startPick;
+$('pkX').onclick=endPick;
+$('pkOk').onclick=()=>{
+ if(!dest){$('pkHint').textContent='Primero toca el mapa para poner el pin rojo.';return}
+ destOK=true;show('cfm',false);say('cmsg','');endPick();
+};
+
 let destOK=false;
 const BOX='-68.45,10.55,-67.55,9.85'; /* Carabobo y alrededores */
 async function searchPlaces(q){
@@ -390,7 +424,7 @@ async function reverseName(lat,lng){
   return(j.display_name||'').split(',').slice(0,3).join(',').trim()||'Punto marcado en el mapa'}catch(e){return'Punto marcado en el mapa'}
 }
 async function setDest(lat,lng,label,ok,fit){
- dest={lat,lng,label:label||'Punto marcado en el mapa'};destOK=!!ok;show('sugs',false);
+ dest={lat,lng,label:label||$('dest').value.trim()||'Punto marcado en el mapa'};destOK=!!ok;show('sugs',false);
  if(label)$('dest').value=label;
  drawPts([me&&{...me,c:'#14b8a6'},{...dest,c:'#e0245e',drag:true}],true,!fit);
  if(fit)map.setView([lat,lng],17);
@@ -411,7 +445,7 @@ $('dest').onchange=async()=>{
   say('cmsg','Elige el lugar correcto o toca el mapa.');
   const box=$('sugs');box.classList.remove('hidden');
   box.innerHTML=a.map((x,i)=>{const p=String(x.display_name).split(',');return `<button type="button" data-i="${i}">${esc(p.slice(0,2).join(',').trim())}<small>${esc(p.slice(2,5).join(',').trim())}</small></button>`}).join('');
-  box.querySelectorAll('button').forEach(b=>b.onclick=()=>{const x=a[+b.dataset.i];setDest(+x.lat,+x.lon,String(x.display_name).split(',').slice(0,3).join(',').trim(),false,true)});
+  box.querySelectorAll('button').forEach(b=>b.onclick=()=>{const x=a[+b.dataset.i];setDest(+x.lat,+x.lon,String(x.display_name).split(',').slice(0,3).join(',').trim(),false,true);startPick()});
  }catch(e){say('cmsg',e.message||String(e),1)}
 };
 async function offersHtml(id){
@@ -423,7 +457,7 @@ window.acceptOffer=async id=>{const{error}=await db.rpc('accept_offer',{p_offer_
 async function loadClient(){
  const{data,error}=await db.from('trips').select('*').eq('client_id',user.id).order('created_at',{ascending:false}).limit(10);
  if(error){say('cmsg',error.message,1);return}
- const t=(data||[]).find(x=>LIVE.includes(x.status));cur=t||null;
+ const t=(data||[]).find(x=>LIVE.includes(x.status));cur=t||null;heroSync();
  show('cForm',!t);show('cTrip',!!t);
  $('hist').innerHTML=(data||[]).filter(x=>!LIVE.includes(x.status)).slice(0,4).map(x=>`<div class="row"><div><b>${esc(x.destination)}</b><div class="m">${new Date(x.created_at).toLocaleDateString()}</div></div><div style="text-align:right">${money(x.price)}<div class="pill">${ST[x.status]||esc(x.status)}</div></div></div>`).join('')||'<div class="m">Aquí verás tus viajes anteriores.</div>';
  watchDriver(t&&t.driver_id||null);
