@@ -34,7 +34,7 @@ h2{font-size:22px;margin:4px 0 12px}h3{font-size:15px;margin:18px 0 8px}
 .feat{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:18px}.feat span{background:#ffffff1a;padding:7px 13px;border-radius:20px;font-size:13px;font-weight:700}
 .box{flex:1;width:100%;max-width:480px;margin:0 auto;background:var(--bg);border-radius:32px 32px 0 0;padding:26px 22px calc(28px + env(safe-area-inset-bottom))}
 .box h2{font-size:20px}.box .acts{display:flex;gap:8px;margin-top:16px}.box .acts>*{flex:1}
-#map{position:fixed;inset:0;z-index:0}
+#map{display:none}
 .top{position:fixed;top:0;left:0;right:0;z-index:600;display:flex;justify-content:space-between;align-items:center;padding:calc(10px + env(safe-area-inset-top)) 12px 0;pointer-events:none}
 .top>*{pointer-events:auto}.top .out{box-shadow:0 4px 18px #0002;background:#fff}
 .sheet{position:fixed;left:0;right:0;bottom:0;z-index:600;height:50vh;max-height:90vh;overflow-y:auto;overscroll-behavior:contain;background:var(--bg);border-radius:30px 30px 0 0;padding:0 18px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -8px 36px #0003;border:1px solid var(--ln);max-width:560px;margin:0 auto}
@@ -148,7 +148,7 @@ button.mi span{color:var(--tD)}
 @media(prefers-reduced-motion:no-preference){.sd.on{animation:pu 1.8s infinite}@keyframes pu{50%{box-shadow:0 0 0 7px #14b8a614}}}
 </style>
 <style id="skin2">
-.hero2{position:fixed;inset:0;z-index:5;background:linear-gradient(160deg,#1ccdb9,#0c8f84);overflow:hidden;display:flex;justify-content:center;padding-top:calc(84px + env(safe-area-inset-top,0px));text-align:center;color:#fff}
+.hero2{position:fixed;inset:0;z-index:5;background:linear-gradient(160deg,#1ccdb9,#0c8f84);overflow:hidden;display:flex;justify-content:center;padding-top:calc(118px + env(safe-area-inset-top,0px));text-align:center;color:#fff}
 .hero2::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,transparent 0 30px,#ffffff14 30px 36px)}
 .hero2::after{content:"";position:absolute;right:-80px;top:-60px;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,#ffffff40,transparent 70%)}
 .h2in{position:relative;z-index:1;padding:0 18px}
@@ -188,7 +188,7 @@ button.mi span{color:var(--tD)}
 
 <section id="home" class="hidden">
  <div id="map"></div>
- <div id="cHero" class="hero2 hidden"><div class="h2in"><div class="wm"><span class="w1">IMPULSO</span><span class="w2"><i></i><b>RIDES</b></span><small>MOVILIDAD PRIVADA &amp; DELIVERY</small></div><h2>Tu viaje, nuestra prioridad</h2><div class="hc"><span>🏍️ Moto-taxi</span><span>📦 Delivery</span><span>⚡ Rápido</span></div><div class="ride">🏍️💨</div></div></div>
+ <div id="cHero" class="hero2"><div class="h2in"><div class="wm"><span class="w1">IMPULSO</span><span class="w2"><i></i><b>RIDES</b></span><small>MOVILIDAD PRIVADA &amp; DELIVERY</small></div><h2>Tu viaje, nuestra prioridad</h2><div class="hc"><span>🏍️ Moto-taxi</span><span>📦 Delivery</span><span>⚡ Rápido</span></div><div class="ride">🏍️💨</div></div></div>
  <div id="pickBar" class="pickbar hidden"><b>Pon el pin rojo en la puerta exacta</b><span id="pkHint" class="m">Toca el mapa o arrastra el pin. Acerca con dos dedos.</span><div class="acts"><button id="pkOk" type="button">✓ Listo, es aquí</button><button id="pkX" class="s" type="button">Volver</button></div></div>
  <div class="top" id="topC"><div class="chipbar"><div class="mark" id="cMark" onclick="pickPhoto()">IR</div><b id="who"></b><button class="s sm" onclick="pickPhoto()" aria-label="Cambiar foto">📷</button></div><button class="s out">Salir</button></div>
 
@@ -197,9 +197,9 @@ button.mi span{color:var(--tD)}
    <h2>¿A dónde vas?</h2>
    <div class="chips"><button class="chip on" data-s="moto_taxi"><b>🏍️</b>Moto-taxi<small>Viaje rápido</small></button><button class="chip" data-s="delivery"><b>📦</b>Delivery<small>Envía o recibe</small></button></div>
    <div class="rt" style="margin-top:14px"><i class="dot a"></i><span id="orig" class="m">Buscando tu ubicación...</span><button id="loc" class="s sm">Actualizar</button></div>
-   <div class="search"><span>📍</span><input id="dest" placeholder="Escribe el destino o toca el mapa" aria-label="Destino" enterkeyhint="search"></div>
+   <div class="search"><span>📍</span><input id="dest" placeholder="Escribe a dónde vas" aria-label="Destino" enterkeyhint="search"></div>
    <div id="sugs" class="sugs hidden"></div>
-   <button id="mk" class="s" type="button" style="width:100%;margin-top:8px">📍 Marcar punto exacto en el mapa</button>
+   
    <button id="cfm" class="hidden" style="width:100%;margin-top:10px" type="button">✓ Confirmar destino</button>
    <div class="search" style="margin-top:8px"><span>🏠</span><input id="ref" maxlength="80" placeholder="Referencia: casa azul, portón negro..." aria-label="Referencia del lugar"></div>
    <div id="qinfo" class="qbox hidden"><div class="kv"><span>Distancia</span><b id="qkm"></b></div><div class="kv"><span>Precio sugerido</span><b id="qsug" class="tl"></b></div></div>
@@ -336,10 +336,10 @@ async function enterApp(u){
 const pin=c=>L.divIcon({className:'',html:`<div class="pin" style="background:${c}"></div>`,iconSize:[20,20],iconAnchor:[10,10]});
 function initMap(){
  map=L.map('map',{zoomControl:false,attributionControl:false}).setView([10.18,-68.0],12);
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+  
  if(profile.role==='client')map.on('click',e=>{if(cur)return;setDest(e.latlng.lat,e.latlng.lng,null,true,false)});
 }
-function drawPts(pts,line,nofit){
+function drawPts(pts,line,nofit){return;
  layer.clearLayers();
  pts=pts.filter(p=>p&&p.lat!=null&&p.lng!=null);
  pts.forEach(p=>{const mk=L.marker([p.lat,p.lng],{icon:pin(p.c),draggable:!!p.drag}).addTo(layer);if(p.drag)mk.on('dragend',()=>{const ll=mk.getLatLng();setDest(ll.lat,ll.lng,null,true,false)})});
@@ -353,7 +353,9 @@ async function contact(id){
 }
 const avatar=(url,name,sz)=>{const ini=((name||'?').trim()[0]||'?').toUpperCase();return `<div class="av"${sz?` style="width:${sz}px;height:${sz}px;font-size:${Math.round(sz*.42)}px"`:''}>${url?`<img src="${esc(url)}" alt="" data-n="${esc(name||'')}" data-i="${esc(ini)}" onerror="this.parentNode.textContent=this.dataset.i">`:esc(ini)}</div>`};
 const who=(c,label)=>c?`<div class="row"><div class="wr">${avatar(c.avatar_url,c.full_name,46)}<div><div class="m">${label}</div><b>${esc(c.full_name)}</b></div></div><div class="acts"><a class="btn s" href="tel:${tel(c.phone)}">Llamar</a><a class="btn g" target="_blank" rel="noopener" href="https://wa.me/${wa(c.phone)}">WhatsApp</a></div></div>`:'';
-const route=t=>`<div class="rt"><i class="dot a"></i><span>${esc(t.origin)}</span></div><div class="rt"><i class="dot b"></i><span>${esc(t.destination)}<br><a class="lk" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${t.destination_lat},${t.destination_lng}">📍 Ver punto exacto</a></span></div><div class="row"><b class="big">${money(t.price)}</b><span class="pill">Efectivo</span></div>`;
+const hasD=t=>t.destination_lat!=null&&t.destination_lng!=null;
+const gdest=t=>hasD(t)?`${t.destination_lat},${t.destination_lng}`:encodeURIComponent(String(t.destination||'').replace(/ · Ref:.*$/,'')+', Carabobo, Venezuela');
+const route=t=>`<div class="rt"><i class="dot a"></i><span>${esc(t.origin)}</span></div><div class="rt"><i class="dot b"></i><span>${esc(t.destination)}<br><a class="lk" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${gdest(t)}">📍 Ver destino en Google Maps</a></span></div><div class="row"><b class="big">${money(t.price)}</b><span class="pill">Efectivo</span></div>`;
 
 /* ---------- Cliente ---------- */
 let cur=null;
@@ -370,13 +372,14 @@ function locate(){
 $('go').onclick=async()=>{
  if(!me){say('cmsg','Activa tu ubicación para continuar.',1);return}
  const price=Number($('price').value);
- if(!dest){say('cmsg','Busca el destino y elige una opción, o toca el mapa para marcarlo.',1);return}
- if(!destOK){say('cmsg','Confirma el punto exacto en el mapa antes de solicitar.',1);return}
+ const typed=$('dest').value.trim(),ref=$('ref').value.trim();
+ if(!dest&&!typed){say('cmsg','Escribe a dónde vas.',1);return}
  if(!(price>0)){say('cmsg','Indica un precio mayor a 0.',1);return}
- const ref=$('ref').value.trim(),text=(dest.label||'Punto marcado en el mapa')+(ref?' · Ref: '+ref:'');
+ if(!dest&&!ref){say('cmsg','No encontramos el punto exacto: escribe una referencia clara (calle, casa, color) para el motorizado.',1);return}
+ const text=(dest?dest.label:typed)+(ref?' · Ref: '+ref:'');
  $('go').disabled=true;say('cmsg','Enviando solicitud...');
  try{
-  const{error}=await db.from('trips').insert({client_id:user.id,service:svc,origin:`Mi ubicación (${me.lat.toFixed(5)}, ${me.lng.toFixed(5)})`,destination:text,origin_lat:me.lat,origin_lng:me.lng,destination_lat:dest.lat,destination_lng:dest.lng,price,status:'requested',payment_method:'cash'});
+  const{error}=await db.from('trips').insert({client_id:user.id,service:svc,origin:`Mi ubicación (${me.lat.toFixed(5)}, ${me.lng.toFixed(5)})`,destination:text,origin_lat:me.lat,origin_lng:me.lng,destination_lat:dest?dest.lat:null,destination_lng:dest?dest.lng:null,price,status:'requested',payment_method:'cash'});
   if(error)throw error;
   $('dest').value='';$('ref').value='';$('price').value='';dest=null;destOK=false;show('qinfo',false);show('cfm',false);show('sugs',false);say('cmsg','');sig='';await loadClient();
  }catch(e){say('cmsg',e.message||String(e),1)}
@@ -396,14 +399,13 @@ const adj=d=>{const v=Number($('price').value)||sug||MIN_PRECIO;$('price').value
 $('pm').onclick=()=>adj(-.1);$('pp').onclick=()=>adj(.1);
 /* ---------- Destino exacto (buscar, elegir, mover el pin y confirmar) ---------- */
 let picking=false;
-function heroSync(){show('cHero',!!profile&&profile.role==='client'&&!cur&&!picking)}
+function heroSync(){}
 function startPick(){
  picking=true;heroSync();show('cBox',false);show('pickBar',true);$('pkHint').textContent='Toca el mapa o arrastra el pin. Acerca con dos dedos.';
  if(dest)map.setView([dest.lat,dest.lng],17);
  else if(me){map.setView([me.lat,me.lng],16);drawPts([{...me,c:'#14b8a6'}],false,true)}
 }
 function endPick(){picking=false;show('pickBar',false);show('cBox',true);heroSync()}
-$('mk').onclick=startPick;
 $('pkX').onclick=endPick;
 $('pkOk').onclick=()=>{
  if(!dest){$('pkHint').textContent='Primero toca el mapa para poner el pin rojo.';return}
@@ -441,11 +443,11 @@ $('dest').onchange=async()=>{
  try{
   say('cmsg','Buscando...');
   const a=await searchPlaces(t);
-  if(!a.length){show('sugs',false);say('cmsg','No encontramos ese lugar. Toca el mapa para marcar el punto exacto.',1);return}
-  say('cmsg','Elige el lugar correcto o toca el mapa.');
+  if(!a.length){show('sugs',false);say('cmsg','No lo encontramos en la lista. Puedes pedir el viaje igual: escribe bien la dirección y una referencia clara.');return}
+  say('cmsg','Elige tu destino de la lista, o sigue escribiendo si no aparece.');
   const box=$('sugs');box.classList.remove('hidden');
   box.innerHTML=a.map((x,i)=>{const p=String(x.display_name).split(',');return `<button type="button" data-i="${i}">${esc(p.slice(0,2).join(',').trim())}<small>${esc(p.slice(2,5).join(',').trim())}</small></button>`}).join('');
-  box.querySelectorAll('button').forEach(b=>b.onclick=()=>{const x=a[+b.dataset.i];setDest(+x.lat,+x.lon,String(x.display_name).split(',').slice(0,3).join(',').trim(),false,true);startPick()});
+  box.querySelectorAll('button').forEach(b=>b.onclick=()=>{const x=a[+b.dataset.i];setDest(+x.lat,+x.lon,String(x.display_name).split(',').slice(0,3).join(',').trim(),true,false);say('cmsg','✓ Destino elegido. Agrega una referencia (casa azul, portón negro...).')});
  }catch(e){say('cmsg',e.message||String(e),1)}
 };
 async function offersHtml(id){
@@ -512,9 +514,9 @@ async function loadDriver(){
  say('dmsg',ok&&!d.online&&!t?'Conéctate para recibir viajes.':'');
  if(t){
   const acc=t.status==='accepted',ct=await contact(t.id);
-  const tg=acc?[t.origin_lat,t.origin_lng]:[t.destination_lat,t.destination_lng];
+  const tg=acc?`${t.origin_lat},${t.origin_lng}`:gdest(t);
   $('dTrip').innerHTML=`<div class="stat">${acc?'Ve a buscar al cliente':'Lleva al cliente a su destino'}</div>${route(t)}${who(ct,'Cliente')}
-  <a class="btn w" style="display:block;margin-top:8px" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${tg[0]},${tg[1]}&travelmode=driving">Abrir navegación</a>
+  <a class="btn w" style="display:block;margin-top:8px" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${tg}&travelmode=driving">Abrir navegación</a>
   <button style="width:100%;margin-top:8px" onclick="advance('${t.id}','${acc?'in_progress':'completed'}')">${acc?'Iniciar viaje':'Finalizar viaje'}</button>`;
   $('dReq').innerHTML='<div class="empty">Termina tu viaje actual para ver más solicitudes.</div>';show('vdot',false);seenReq=null;
   const s=t.id+t.status;
@@ -550,11 +552,11 @@ async function loadReq(){
  else{if(ids.some(i=>!seenReq.has(i)))alertNew();ids.forEach(i=>seenReq.add(i))}
  $('dReq').innerHTML=(data||[]).map(t=>{
   const km=driver.lat!=null&&t.origin_lat!=null?dist(driver.lat,driver.lng,t.origin_lat,t.origin_lng):null,dt=new Date(t.created_at),dl=t.service==='delivery';
-  const sg=sugg(dist(t.origin_lat,t.origin_lng,t.destination_lat,t.destination_lng)*1.3),my=mine[t.id];
+  const sg=hasD(t)?sugg(dist(t.origin_lat,t.origin_lng,t.destination_lat,t.destination_lng)*1.3):Number(t.price),my=mine[t.id];
   return `<div class="card"><div class="row"><div class="av">${dl?'📦':'🏍️'}</div><div style="flex:1"><b class="big">${dl?'Delivery':'Moto-taxi'}</b><div class="m">${km!=null?km.toFixed(1)+' km de ti':''}</div></div></div>
   <div class="kv"><span>Oferta del cliente</span><b class="tl big">${money(t.price)}</b></div><div class="kv"><span>Precio sugerido</span><b>${money(sg)}</b></div>${my!=null?`<div class="kv"><span>Tu oferta</span><b>${money(my)}</b></div>`:''}<div class="kv"><span>Hora</span><b>${dt.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</b></div><hr>
-  <div class="rt"><i class="dot a"></i><span><small>Origen</small>${esc(t.origin)}</span></div><div class="rt"><i class="dot b"></i><span><small>Destino</small>${esc(t.destination)}<br><a class="lk" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${t.destination_lat},${t.destination_lng}">📍 Ver punto exacto</a></span></div>
-  <a class="btn s" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=${t.origin_lat},${t.origin_lng}&destination=${t.destination_lat},${t.destination_lng}&travelmode=driving">Ver ruta</a>
+  <div class="rt"><i class="dot a"></i><span><small>Origen</small>${esc(t.origin)}</span></div><div class="rt"><i class="dot b"></i><span><small>Destino</small>${esc(t.destination)}<br><a class="lk" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${gdest(t)}">📍 Ver destino en Google Maps</a></span></div>
+  <a class="btn s" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=${t.origin_lat},${t.origin_lng}&destination=${gdest(t)}&travelmode=driving">Ver ruta</a>
   <button onclick="acceptTrip('${t.id}')" style="display:block;width:100%;margin-top:10px;padding:16px">Aceptar por ${money(t.price)}</button>
   <button class="out2" onclick="offerTrip('${t.id}',${sg})">${my!=null?'Cambiar mi oferta':'Ofertar otro precio'}</button></div>`}).join('')||'<div class="empty">No hay viajes disponibles por ahora. La lista se actualiza sola.</div>';
 }
