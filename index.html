@@ -336,7 +336,7 @@ async function enterApp(u){
 const pin=c=>L.divIcon({className:'',html:`<div class="pin" style="background:${c}"></div>`,iconSize:[20,20],iconAnchor:[10,10]});
 function initMap(){
  map=L.map('map',{zoomControl:false,attributionControl:false}).setView([10.18,-68.0],12);
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{maxZoom:20,subdomains:'abcd',attribution:'© OpenStreetMap © CARTO'}).addTo(map);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
  if(profile.role==='client')map.on('click',e=>{if(cur)return;setDest(e.latlng.lat,e.latlng.lng,null,true,false)});
 }
 function drawPts(pts,line,nofit){
