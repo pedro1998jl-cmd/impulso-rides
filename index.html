@@ -55,7 +55,7 @@ button.chip.on{border-color:var(--t);background:#e9fbf6}
 .at{text-align:center;color:#999;font-size:11px;margin:14px 0 0}
 .card{background:var(--p);border:1px solid var(--ln);border-radius:22px;padding:14px 16px;margin:10px 0;box-shadow:0 2px 10px #0000000d}
 .kv{display:flex;justify-content:space-between;padding:4px 0;color:var(--m)}.kv b{color:var(--ink)}.tl{color:#16b08a!important}
-.av{width:52px;height:52px;border-radius:50%;background:var(--p2);display:grid;place-items:center;font-size:22px;font-weight:800;flex:none;overflow:hidden}.av img,.mark img{width:100%;height:100%;object-fit:cover;display:block}.mark{overflow:hidden}.wr{display:flex;align-items:center;gap:12px;min-width:0}
+.av{width:52px;height:52px;border-radius:50%;background:var(--p2);display:grid;place-items:center;font-size:22px;font-weight:800;flex:none;overflow:hidden}.av img,.mark img{width:100%;height:100%;object-fit:cover;display:block}.mark{overflow:hidden}.wr{display:flex;align-items:center;gap:12px;min-width:0}.sugs{margin-top:8px;border:1px solid var(--ln);border-radius:16px;overflow:hidden;background:var(--p)}.sugs button{display:block;width:100%;background:none;color:var(--ink);border-radius:0;text-align:left;font-weight:600;padding:12px 14px;border-bottom:1px solid var(--ln)}.sugs button:last-child{border-bottom:0}.sugs small{display:block;color:var(--m);font-weight:400;font-size:12px}.lk{display:inline-block;margin-top:4px;font-size:13px;font-weight:700;color:var(--ink);text-decoration:underline}
 .card hr{border:0;border-top:1px solid var(--ln);margin:8px 0}
 .card .btn,.card .out2{display:block;width:100%;margin-top:10px;padding:16px}
 .out2{background:#fff;color:var(--ink);border:2px solid var(--ink)}
@@ -120,7 +120,10 @@ button.mi{display:flex;justify-content:space-between;width:100%;background:none;
    <h2>¿A dónde vas?</h2>
    <div class="chips"><button class="chip on" data-s="moto_taxi"><b>🏍️</b>Moto-taxi<small>Viaje rápido</small></button><button class="chip" data-s="delivery"><b>📦</b>Delivery<small>Envía o recibe</small></button></div>
    <div class="rt" style="margin-top:14px"><i class="dot a"></i><span id="orig" class="m">Buscando tu ubicación...</span><button id="loc" class="s sm">Actualizar</button></div>
-   <div class="search"><span>📍</span><input id="dest" placeholder="Escribe el destino o toca el mapa" aria-label="Destino"></div>
+   <div class="search"><span>📍</span><input id="dest" placeholder="Escribe el destino o toca el mapa" aria-label="Destino" enterkeyhint="search"></div>
+   <div id="sugs" class="sugs hidden"></div>
+   <button id="cfm" class="hidden" style="width:100%;margin-top:10px" type="button">✓ Confirmar destino</button>
+   <div class="search" style="margin-top:8px"><span>🏠</span><input id="ref" maxlength="80" placeholder="Referencia: casa azul, portón negro..." aria-label="Referencia del lugar"></div>
    <div id="qinfo" class="qbox hidden"><div class="kv"><span>Distancia</span><b id="qkm"></b></div><div class="kv"><span>Precio sugerido</span><b id="qsug" class="tl"></b></div></div>
       <div class="offer"><button class="s" id="pm" aria-label="Bajar precio">−</button><div class="search"><span>💵</span><input id="price" type="number" min="0.01" step="0.01" placeholder="Tu precio (USD)" aria-label="Tu precio en dólares"></div><button class="s" id="pp" aria-label="Subir precio">+</button></div>
    <div class="m" style="margin-top:6px">Ofrece tu precio: el motorizado puede aceptarlo o proponerte otro.</div>
@@ -256,13 +259,14 @@ const pin=c=>L.divIcon({className:'',html:`<div class="pin" style="background:${
 function initMap(){
  map=L.map('map',{zoomControl:false,attributionControl:false}).setView([10.18,-68.0],12);
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(map);
- if(profile.role==='client')map.on('click',e=>{if(cur)return;dest={lat:e.latlng.lat,lng:e.latlng.lng,label:'Punto en el mapa'};$('dest').value=dest.label;quote();drawPts([me&&{...me,c:'#2fd0aa'},{...dest,c:'#e0245e'}],true)});
+ if(profile.role==='client')map.on('click',e=>{if(cur)return;setDest(e.latlng.lat,e.latlng.lng,null,true,false)});
 }
-function drawPts(pts,line){
+function drawPts(pts,line,nofit){
  layer.clearLayers();
  pts=pts.filter(p=>p&&p.lat!=null&&p.lng!=null);
- pts.forEach(p=>L.marker([p.lat,p.lng],{icon:pin(p.c)}).addTo(layer));
+ pts.forEach(p=>{const mk=L.marker([p.lat,p.lng],{icon:pin(p.c),draggable:!!p.drag}).addTo(layer);if(p.drag)mk.on('dragend',()=>{const ll=mk.getLatLng();setDest(ll.lat,ll.lng,null,true,false)})});
  if(line&&pts.length>1)L.polyline(pts.map(p=>[p.lat,p.lng]),{color:'#e0245e',weight:4,dashArray:'6 8'}).addTo(layer);
+ if(nofit)return;
  if(pts.length>1)map.fitBounds(pts.map(p=>[p.lat,p.lng]),{paddingTopLeft:[40,90],paddingBottomRight:[40,Math.min(innerHeight*.5,340)],maxZoom:16});
  else if(pts.length)map.setView([pts[0].lat,pts[0].lng],15);
 }
@@ -271,7 +275,7 @@ async function contact(id){
 }
 const avatar=(url,name,sz)=>{const ini=((name||'?').trim()[0]||'?').toUpperCase();return `<div class="av"${sz?` style="width:${sz}px;height:${sz}px;font-size:${Math.round(sz*.42)}px"`:''}>${url?`<img src="${esc(url)}" alt="" data-i="${esc(ini)}" onerror="this.parentNode.textContent=this.dataset.i">`:esc(ini)}</div>`};
 const who=(c,label)=>c?`<div class="row"><div class="wr">${avatar(c.avatar_url,c.full_name,46)}<div><div class="m">${label}</div><b>${esc(c.full_name)}</b></div></div><div class="acts"><a class="btn s" href="tel:${tel(c.phone)}">Llamar</a><a class="btn g" target="_blank" rel="noopener" href="https://wa.me/${wa(c.phone)}">WhatsApp</a></div></div>`:'';
-const route=t=>`<div class="rt"><i class="dot a"></i><span>${esc(t.origin)}</span></div><div class="rt"><i class="dot b"></i><span>${esc(t.destination)}</span></div><div class="row"><b class="big">${money(t.price)}</b><span class="pill">Efectivo</span></div>`;
+const route=t=>`<div class="rt"><i class="dot a"></i><span>${esc(t.origin)}</span></div><div class="rt"><i class="dot b"></i><span>${esc(t.destination)}<br><a class="lk" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${t.destination_lat},${t.destination_lng}">📍 Ver punto exacto</a></span></div><div class="row"><b class="big">${money(t.price)}</b><span class="pill">Efectivo</span></div>`;
 
 /* ---------- Cliente ---------- */
 let cur=null;
@@ -285,22 +289,18 @@ function locate(){
   if(!cur)drawPts([{...me,c:'#2fd0aa'},dest&&{...dest,c:'#e0245e'}],!!dest);
  },e=>{$('orig').textContent='Sin ubicación';say('cmsg','No se pudo obtener el GPS: '+e.message,1)},{enableHighAccuracy:true,timeout:15000});
 }
-async function geocode(q){
- const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=ve&q='+encodeURIComponent(q+', Carabobo, Venezuela'));
- if(!r.ok)throw new Error('No se pudo buscar el destino');
- const a=await r.json();if(!a.length)throw new Error('No encontramos esa dirección. Escribe una referencia cercana o toca el mapa.');
- return{lat:Number(a[0].lat),lng:Number(a[0].lon)};
-}
 $('go').onclick=async()=>{
  if(!me){say('cmsg','Activa tu ubicación para continuar.',1);return}
- const text=$('dest').value.trim(),price=Number($('price').value);
- if(!text||!(price>0)){say('cmsg','Indica el destino y un precio mayor a 0.',1);return}
+ const price=Number($('price').value);
+ if(!dest){say('cmsg','Busca el destino y elige una opción, o toca el mapa para marcarlo.',1);return}
+ if(!destOK){say('cmsg','Confirma el punto exacto en el mapa antes de solicitar.',1);return}
+ if(!(price>0)){say('cmsg','Indica un precio mayor a 0.',1);return}
+ const ref=$('ref').value.trim(),text=(dest.label||'Punto marcado en el mapa')+(ref?' · Ref: '+ref:'');
  $('go').disabled=true;say('cmsg','Enviando solicitud...');
  try{
-  if(!dest||dest.label!==text)dest={...await geocode(text),label:text};
   const{error}=await db.from('trips').insert({client_id:user.id,service:svc,origin:`Mi ubicación (${me.lat.toFixed(5)}, ${me.lng.toFixed(5)})`,destination:text,origin_lat:me.lat,origin_lng:me.lng,destination_lat:dest.lat,destination_lng:dest.lng,price,status:'requested',payment_method:'cash'});
   if(error)throw error;
-  $('dest').value='';$('price').value='';dest=null;show('qinfo',false);say('cmsg','');sig='';await loadClient();
+  $('dest').value='';$('ref').value='';$('price').value='';dest=null;destOK=false;show('qinfo',false);show('cfm',false);show('sugs',false);say('cmsg','');sig='';await loadClient();
  }catch(e){say('cmsg',e.message||String(e),1)}
  $('go').disabled=false;
 };
@@ -316,11 +316,43 @@ async function quote(){
 }
 const adj=d=>{const v=Number($('price').value)||sug||MIN_PRECIO;$('price').value=Math.max(.1,v+d).toFixed(2)};
 $('pm').onclick=()=>adj(-.1);$('pp').onclick=()=>adj(.1);
+/* ---------- Destino exacto (buscar, elegir, mover el pin y confirmar) ---------- */
+let destOK=false;
+const BOX='-68.45,10.55,-67.55,9.85'; /* Carabobo y alrededores */
+async function searchPlaces(q){
+ const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=8&countrycodes=ve&bounded=1&accept-language=es&viewbox='+BOX+'&q='+encodeURIComponent(q));
+ if(!r.ok)throw new Error('No se pudo buscar el destino');
+ let a=await r.json();
+ if(me)a.sort((x,y)=>dist(me.lat,me.lng,+x.lat,+x.lon)-dist(me.lat,me.lng,+y.lat,+y.lon));
+ return a.slice(0,5);
+}
+async function reverseName(lat,lng){
+ try{const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&accept-language=es&lat=${lat}&lon=${lng}`);const j=await r.json();
+  return(j.display_name||'').split(',').slice(0,3).join(',').trim()||'Punto marcado en el mapa'}catch(e){return'Punto marcado en el mapa'}
+}
+async function setDest(lat,lng,label,ok,fit){
+ dest={lat,lng,label:label||'Punto marcado en el mapa'};destOK=!!ok;show('sugs',false);
+ if(label)$('dest').value=label;
+ drawPts([me&&{...me,c:'#2fd0aa'},{...dest,c:'#e0245e',drag:true}],true,!fit);
+ if(fit)map.setView([lat,lng],17);
+ show('cfm',!destOK);
+ say('cmsg',destOK?'':'Revisa que el pin rojo esté justo donde vas. Muévelo o toca el mapa para corregirlo y luego confirma.');
+ quote();
+ if(!label){const nm=await reverseName(lat,lng);if(dest&&dest.lat===lat&&dest.lng===lng){dest.label=nm;$('dest').value=nm}}
+}
+$('cfm').onclick=()=>{if(!dest)return;destOK=true;show('cfm',false);say('cmsg','');};
 $('dest').onchange=async()=>{
- const t=$('dest').value.trim();if(!t||!me)return;
- try{say('cmsg','Calculando precio...');
-  if(!dest||dest.label!==t)dest={...await geocode(t),label:t};
-  drawPts([{...me,c:'#2fd0aa'},{...dest,c:'#e0245e'}],true);await quote();say('cmsg','');
+ const t=$('dest').value.trim();
+ dest=null;destOK=false;show('cfm',false);show('qinfo',false);
+ if(!t){show('sugs',false);return}
+ try{
+  say('cmsg','Buscando...');
+  const a=await searchPlaces(t);
+  if(!a.length){show('sugs',false);say('cmsg','No encontramos ese lugar. Toca el mapa para marcar el punto exacto.',1);return}
+  say('cmsg','Elige el lugar correcto o toca el mapa.');
+  const box=$('sugs');box.classList.remove('hidden');
+  box.innerHTML=a.map((x,i)=>{const p=String(x.display_name).split(',');return `<button type="button" data-i="${i}">${esc(p.slice(0,2).join(',').trim())}<small>${esc(p.slice(2,5).join(',').trim())}</small></button>`}).join('');
+  box.querySelectorAll('button').forEach(b=>b.onclick=()=>{const x=a[+b.dataset.i];setDest(+x.lat,+x.lon,String(x.display_name).split(',').slice(0,3).join(',').trim(),false,true)});
  }catch(e){say('cmsg',e.message||String(e),1)}
 };
 async function offersHtml(id){
@@ -428,7 +460,7 @@ async function loadReq(){
   const sg=sugg(dist(t.origin_lat,t.origin_lng,t.destination_lat,t.destination_lng)*1.3),my=mine[t.id];
   return `<div class="card"><div class="row"><div class="av">${dl?'📦':'🏍️'}</div><div style="flex:1"><b class="big">${dl?'Delivery':'Moto-taxi'}</b><div class="m">${km!=null?km.toFixed(1)+' km de ti':''}</div></div></div>
   <div class="kv"><span>Oferta del cliente</span><b class="tl big">${money(t.price)}</b></div><div class="kv"><span>Precio sugerido</span><b>${money(sg)}</b></div>${my!=null?`<div class="kv"><span>Tu oferta</span><b>${money(my)}</b></div>`:''}<div class="kv"><span>Hora</span><b>${dt.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</b></div><hr>
-  <div class="rt"><i class="dot a"></i><span><small>Origen</small>${esc(t.origin)}</span></div><div class="rt"><i class="dot b"></i><span><small>Destino</small>${esc(t.destination)}</span></div>
+  <div class="rt"><i class="dot a"></i><span><small>Origen</small>${esc(t.origin)}</span></div><div class="rt"><i class="dot b"></i><span><small>Destino</small>${esc(t.destination)}<br><a class="lk" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${t.destination_lat},${t.destination_lng}">📍 Ver punto exacto</a></span></div>
   <a class="btn s" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=${t.origin_lat},${t.origin_lng}&destination=${t.destination_lat},${t.destination_lng}&travelmode=driving">Ver ruta</a>
   <button onclick="acceptTrip('${t.id}')" style="display:block;width:100%;margin-top:10px;padding:16px">Aceptar por ${money(t.price)}</button>
   <button class="out2" onclick="offerTrip('${t.id}',${sg})">${my!=null?'Cambiar mi oferta':'Ofertar otro precio'}</button></div>`}).join('')||'<div class="empty">No hay viajes disponibles por ahora. La lista se actualiza sola.</div>';
