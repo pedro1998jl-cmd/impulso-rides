@@ -175,6 +175,7 @@ body:not(.dlv) .dl-only{display:none!important}body.dlv .tx-only{display:none!im
 .rqh{font-size:20px;font-weight:900;color:var(--tD)}.rqp{font-size:48px;font-weight:900;letter-spacing:-1px;line-height:1}
 @keyframes rqp{50%{box-shadow:0 0 0 12px #14b8a655}}
 </style>
+<style>.toast{position:fixed;top:calc(64px + env(safe-area-inset-top,0px));left:12px;right:12px;z-index:3500;background:var(--ink);color:#fff;border-radius:18px;border-left:6px solid var(--t);padding:14px 16px;font-weight:800;box-shadow:0 10px 30px #0006;animation:lbin .2s}</style>
 </head><body>
 
 <section id="auth">
@@ -513,8 +514,51 @@ function beepLoud(){
    o.start(t0);o.stop(t0+.21)})}catch(e){}
 }
 function ring(){beepLoud();try{navigator.vibrate&&navigator.vibrate([500,150,500,150,700])}catch(e){}}
-function startAlarm(){stopAlarm();ring();alarmT=setInterval(ring,1800);alarmS=setTimeout(stopAlarm,60000)}
+function startAlarm(k){stopAlarm();const f=k==='cancel'?ringCancel:ring;f();alarmT=setInterval(f,k==='cancel'?2200:1800);alarmS=setTimeout(stopAlarm,k==='cancel'?9000:60000)}
 function stopAlarm(){clearInterval(alarmT);clearTimeout(alarmS);alarmT=alarmS=null;try{navigator.vibrate&&navigator.vibrate(0)}catch(e){}}
+/* ---------- Avisos de cancelación y del cliente ---------- */
+const selfCancel={};
+function beepCancel(){
+ try{if(!AC)return;if(AC.state==='suspended')AC.resume();
+  [[740,0],[554,.3],[392,.6],[277,.9]].forEach(([f,t])=>{
+   const o=AC.createOscillator(),g=AC.createGain(),t0=AC.currentTime+t;
+   o.type='sawtooth';o.frequency.value=f;o.connect(g);g.connect(AC.destination);
+   g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.8,t0+.03);g.gain.setValueAtTime(.8,t0+.22);g.gain.linearRampToValueAtTime(0,t0+.28);
+   o.start(t0);o.stop(t0+.29)})}catch(e){}
+}
+function ringCancel(){beepCancel();try{navigator.vibrate&&navigator.vibrate([900,250,900])}catch(e){}}
+function cancelPopup(msg){
+ closeReqPopup();startAlarm('cancel');
+ const d=document.createElement('div');d.id='rq';d.className='rq';
+ d.innerHTML=`<div class="rqc" style="border-top-color:var(--pk)"><div class="rqh" style="color:var(--pk)">❌ Viaje cancelado</div><div style="font-size:18px;font-weight:700">${msg}</div><button id="rqOk">Entendido</button></div>`;
+ document.body.appendChild(d);
+ $('rqOk').onclick=()=>{stopAlarm();closeReqPopup()};
+}
+function notice(msg){
+ document.querySelectorAll('.toast').forEach(x=>x.remove());
+ const d=document.createElement('div');d.className='toast';d.textContent=msg;document.body.appendChild(d);
+ beep();try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}
+ d.onclick=()=>d.remove();setTimeout(()=>d.remove(),9000);
+}
+window.driverCancel=async id=>{
+ if(!confirm('¿Cancelar este viaje? El cliente será avisado.'))return;
+ selfCancel[id]=1;
+ const{error}=await db.rpc('driver_cancel_trip',{p_trip_id:id});
+ if(error){delete selfCancel[id];alert(error.message)}
+ sig='';loadDriver();
+};
+function tripEvents(t,data){
+ const pv=window.prevTrip;
+ if(pv&&(!t||t.id!==pv.id||t.status!==pv.status)){
+  const nw=(data||[]).find(x=>x.id===pv.id);
+  if(nw&&nw.status!==pv.status){
+   if(nw.status==='accepted')notice('✅ ¡Encontramos motorizado! Va en camino');
+   else if(nw.status==='in_progress')notice('🏍️ Tu viaje comenzó');
+   else if(nw.status==='completed')notice('🏁 Viaje finalizado. ¡Gracias por viajar con Impulso!');
+   else if(nw.status==='cancelled'&&!selfCancel[nw.id]&&pv.status!=='requested')cancelPopup('El motorizado canceló el viaje. Puedes pedir otro cuando quieras.');
+  }}
+ window.prevTrip=t?{id:t.id,status:t.status}:null;
+}
 function closeReqPopup(){const d=document.getElementById('rq');if(d)d.remove()}
 function reqPopup(t,sg){
  closeReqPopup();const cc=t.client_counter!=null,dl=t.service==='delivery';
@@ -530,6 +574,8 @@ addEventListener('visibilitychange',()=>{if(!document.hidden&&driver&&driver.onl
 
 async function offersHtml(id){
  const{data}=await db.rpc('get_trip_offers',{p_trip_id:id});
+ window.seenOff=window.seenOff||{};const SO=seenOff[id]||(seenOff[id]=new Set()),fo=(data||[]).filter(o=>!SO.has(o.offer_id+'|'+o.price));(data||[]).forEach(o=>SO.add(o.offer_id+'|'+o.price));
+ if(fo.length)notice('🏍️ '+fo[0].full_name+' te ofrece '+money(fo[0].price));
  const h=(data||[]).map(o=>`<div class="card mv"><div class="wr">${avatar(o.avatar_url,o.full_name,46)}<div><b>${esc(o.full_name)}</b><div class="m">${esc(o.moto_model||'Moto')}</div></div></div><div style="text-align:right"><b class="big">${money(o.price)}</b><button class="sm" style="display:block;margin:6px 0 0 auto" onclick="acceptOffer('${o.offer_id}')">Aceptar</button></div></div>`).join('');
   return '<h3>Precios de motorizados</h3>'+(h||'<div class="m">Esperando que un motorizado te diga su precio. También puedes proponer el tuyo abajo.</div>');
 }
@@ -537,7 +583,7 @@ window.acceptOffer=async id=>{const{error}=await db.rpc('accept_offer',{p_offer_
 async function loadClient(){
  const{data,error}=await db.from('trips').select('*').eq('client_id',user.id).order('created_at',{ascending:false}).limit(10);
  if(error){say('cmsg',error.message,1);return}
- const t=(data||[]).find(x=>LIVE.includes(x.status));cur=t||null;heroSync();
+ const t=(data||[]).find(x=>LIVE.includes(x.status));cur=t||null;heroSync();tripEvents(t,data);
  show('cForm',!t);show('cTrip',!!t);
  $('hist').innerHTML=(data||[]).filter(x=>!LIVE.includes(x.status)).slice(0,4).map(x=>`<div class="row"><div><b>${esc(x.destination)}</b><div class="m">${new Date(x.created_at).toLocaleDateString()}</div></div><div style="text-align:right">${money(x.price)}<div class="pill">${ST[x.status]||esc(x.status)}</div></div></div>`).join('')||'<div class="m">Aquí verás tus viajes anteriores.</div>';
  watchDriver(t&&t.driver_id||null);
@@ -556,6 +602,7 @@ async function loadClient(){
 window.counter=async id=>{const v=Number(String($('cc').value).replace(',','.'));if(!(v>0)){alert('Escribe un precio mayor a 0.');return}const{error}=await db.rpc('client_counter_offer',{p_trip_id:id,p_price:v});if(error)alert(error.message);sig='';loadClient()};
 window.cancelTrip=async id=>{
  if(!confirm('¿Cancelar este viaje?'))return;
+ selfCancel[id]=1;
  const{error}=await db.rpc('cancel_trip',{p_trip_id:id});if(error)alert(error.message);
  sig='';loadClient();
 };
@@ -591,7 +638,7 @@ async function loadDriver(){
  $('dstate').innerHTML='<small>Estado</small><b><i class="sd'+(ok&&d.online?' on':'')+'"></i>'+(ok?(d.online?'Conectado':'Desconectado'):'Pendiente')+'</b>';
  $('onb').disabled=!ok;$('onb').textContent=d.online?'Desconectarse':'Conectarse';$('onb').classList.toggle('off',!!d.online);
   const{data:mine}=await db.from('trips').select('*').eq('driver_id',user.id).order('created_at',{ascending:false}).limit(40);
- const t=(mine||[]).find(x=>x.status==='accepted'||x.status==='in_progress');dtrip=t||null;
+ const t=(mine||[]).find(x=>x.status==='accepted'||x.status==='in_progress');{const pd=dtrip;dtrip=t||null;if(pd&&!t){const n=(mine||[]).find(x=>x.id===pd.id);if(n&&n.status==='cancelled'&&!selfCancel[pd.id])cancelPopup('El cliente canceló el viaje. Ya estás libre para recibir otras solicitudes.')}}
  say('dmsg',ok&&!d.online&&!t?'Conéctate para recibir viajes.':'');
  if(t){
   stopAlarm();closeReqPopup();
@@ -599,7 +646,7 @@ async function loadDriver(){
   const tg=acc?gorig(t):gdest(t);
   $('dTrip').innerHTML=`<div class="stat">${acc?'Ve a buscar al cliente':'Lleva al cliente a su destino'}</div><div class="stepsb"><span class="${acc?'on':''}">1 · Ir al cliente</span><span class="${acc?'':'on'}">2 · Llevarlo</span><span>3 · Finalizar</span></div>${route(t)}${payLine(t)}${who(ct,'Cliente')}
   <a class="btn w" style="display:block;margin-top:8px" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${tg}&travelmode=driving">Abrir navegación</a>
-  <button style="width:100%;margin-top:8px" onclick="advance('${t.id}','${acc?'in_progress':'completed'}')">${acc?'Iniciar viaje':'Finalizar viaje'}</button>`;
+  <button style="width:100%;margin-top:8px" onclick="advance('${t.id}','${acc?'in_progress':'completed'}')">${acc?'Iniciar viaje':'Finalizar viaje'}</button>${acc?`<button class="d" style="width:100%;margin-top:8px" onclick="driverCancel('${t.id}')">Cancelar viaje</button>`:''}`;
   $('dReq').innerHTML='<div class="empty">Termina tu viaje actual para ver más solicitudes.</div>';show('vdot',false);seenReq=null;
   const s=t.id+t.status;
   if(s!==sig){sig=s;drawPts([{lat:t.origin_lat,lng:t.origin_lng,c:'#14b8a6'},{lat:t.destination_lat,lng:t.destination_lng,c:'#e0245e'},{lat:d.lat,lng:d.lng,c:'#02062a'}],true)}
@@ -631,8 +678,8 @@ async function loadReq(){
  const mine={};(mo||[]).forEach(o=>mine[o.trip_id]=o.price);
  show('vdot',(data||[]).length>0);window.reqN=(data||[]).length;
  const keyOf=t=>t.id+'|'+(t.client_counter??''),ids=(data||[]).map(keyOf);
- if(seenReq===null)seenReq=new Set(ids);
- else{const fr=(data||[]).filter(t=>!seenReq.has(keyOf(t)));
+ if(!seenReq)seenReq=new Set();
+ {const fr=(data||[]).filter(t=>!seenReq.has(keyOf(t)));
   if(fr.length){const t=fr[0];alertNew();reqPopup(t,hasD(t)?sugg(dist(t.origin_lat,t.origin_lng,t.destination_lat,t.destination_lng)*1.3):Number(t.price))}
   ids.forEach(i=>seenReq.add(i))}
  $('dReq').innerHTML=(data||[]).map(t=>{
