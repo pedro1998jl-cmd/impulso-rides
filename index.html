@@ -176,12 +176,57 @@ body:not(.dlv) .dl-only{display:none!important}body.dlv .tx-only{display:none!im
 @keyframes rqp{50%{box-shadow:0 0 0 12px #14b8a655}}
 </style>
 <style>.toast{position:fixed;top:calc(64px + env(safe-area-inset-top,0px));left:12px;right:12px;z-index:3500;background:var(--ink);color:#fff;border-radius:18px;border-left:6px solid var(--t);padding:14px 16px;font-weight:800;box-shadow:0 10px 30px #0006;animation:lbin .2s}</style>
+<style id="skin3">
+body{background:#fff}
+button,.btn{border-radius:999px;font-weight:800}
+button.s,.btn.s,.btn.w{background:var(--tL);color:var(--tD)}
+button.d{background:#fff0f4;color:#d11a52}
+input,select{background:#f4f9f9;border:1.5px solid transparent;border-radius:18px;padding:16px}
+input:focus,select:focus{background:#fff;border-color:var(--t)}
+.search{background:#f4f9f9;border:1.5px solid transparent;border-radius:20px}
+.search:focus-within{background:#fff;border-color:var(--t);box-shadow:0 0 0 4px #14b8a620}
+.search input{background:transparent}
+.card{border:0;border-radius:24px;box-shadow:0 8px 28px #06152b14}
+#dReq .card{border-left:0;border-top:5px solid var(--t)}
+.sheet{border-top:0;border-radius:34px 34px 0 0;box-shadow:0 -14px 50px #06152b2e}
+.grab::after{width:48px;background:var(--t);opacity:.35}
+.chipbar{border:0;box-shadow:0 8px 26px #06152b24}
+.top .out{background:#fff;color:var(--ink);box-shadow:0 8px 26px #06152b24}
+button.chip{border:2px solid #edf3f3;border-radius:22px;background:#fff;box-shadow:0 4px 14px #06152b0d;padding:14px}
+button.chip b{width:48px;height:48px;border-radius:16px;background:var(--tL);display:grid;place-items:center;font-size:26px;margin-bottom:6px}
+button.chip.on{border-color:var(--t);background:#fff;box-shadow:0 8px 22px #14b8a640}
+button.chip.on b{background:var(--t)}
+.qbox,.pmc{border-radius:20px;background:var(--tL);border:0}
+.stp{border:0;box-shadow:0 8px 28px #06152b2e}.stp b{font-size:20px}
+#onb{padding:21px;font-size:19px}
+.nav{left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));border-radius:30px;padding:8px 6px;box-shadow:0 10px 40px #06152b33;border:0}
+button.nv{border-radius:20px;padding:8px 14px;gap:2px;color:#8a97a1}
+button.nv.on{background:var(--tL);color:var(--tD)}button.nv.on::after{display:none}
+.float{border-top:0;border-radius:30px;box-shadow:0 14px 46px #06152b40}
+.page{background:#f6fbfb}
+.ghd{border-radius:0 0 36px 36px;padding-bottom:34px}
+.gb{margin-top:-18px}.gb>.card{padding:18px}
+.seg{background:var(--tL);border-radius:999px}.seg button.on{box-shadow:0 4px 12px #14b8a633}
+.pill{background:var(--tL);color:var(--tD)}
+.rqc{border-top:0;border-radius:32px}
+.stat{font-size:21px}
+button.mi{border-bottom:1px solid #eef3f3;padding:16px 4px}
+.box{border-radius:36px 36px 0 0}
+.feat span{box-shadow:0 2px 8px #14b8a61f}
+.leaflet-tile-pane{filter:saturate(.8) brightness(1.05)}
+</style>
 </head><body>
 
 <section id="auth">
  <div class="hero"><div class="wm"><span class="w1">IMPULSO</span><span class="w2"><i></i><b>RIDES</b></span><small>MOVILIDAD PRIVADA &amp; DELIVERY</small></div><h1>Muévete con <em>Impulso</em></h1><p>Moto-taxi y delivery en tu ciudad, en minutos.</p>
   <div class="feat"><span>🏍️ Moto-taxi</span><span>📦 Delivery</span><span>⚡ Rápido</span></div></div>
  <div class="box">
+  <div style="background:linear-gradient(135deg,var(--t),var(--tD));color:#fff;border-radius:22px;padding:16px 18px;margin:0 0 20px;box-shadow:0 8px 22px #0c8f8444">
+   <div style="font-weight:800;font-size:12px;letter-spacing:1.5px;opacity:.9">🎉 LANZAMIENTO</div>
+   <div style="font-weight:900;font-size:21px;line-height:1.15;margin:4px 0 10px">¡Bienvenido a IMPULSO RIDES!</div>
+   <div style="font-size:15px;line-height:1.7">📍 <b>Tocuyito:</b> viajes desde <b style="background:#fff;color:var(--tD);border-radius:10px;padding:1px 9px">$0.88</b><br>🏍️ <b>Otras zonas:</b> descuentos de lanzamiento y precios súper económicos</div>
+   <div style="margin-top:10px;font-weight:700">Crea tu cuenta y pide tu primer viaje 👇</div>
+  </div>
   <h2>Bienvenido</h2>
   <label for="email">Correo electrónico</label><input id="email" type="email" autocomplete="email" placeholder="tu@correo.com">
   <label for="password">Contraseña</label><input id="password" type="password" autocomplete="current-password" placeholder="Mínimo 8 caracteres">
