@@ -215,6 +215,37 @@ button.mi{border-bottom:1px solid #eef3f3;padding:16px 4px}
 .feat span{box-shadow:0 2px 8px #14b8a61f}
 .leaflet-tile-pane{filter:saturate(.8) brightness(1.05)}
 </style>
+<style id="skin4">
+#cHome,.pgc{position:fixed;inset:0;z-index:640;background:#fff;overflow:auto;padding:calc(24px + env(safe-area-inset-top,0px)) 20px 110px}.pgc{z-index:650}
+.chd{display:flex;justify-content:space-between;align-items:center}.chd small{display:block;font-size:12px;color:#5b6975;font-weight:600}.chd b{font-size:17px}
+.cav{width:42px;height:42px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:800}
+button.csr{display:flex;align-items:center;gap:10px;width:100%;height:54px;margin-top:16px;padding:0 16px;border-radius:16px;background:var(--p2);color:#5b6975;font-size:16px;font-weight:600;box-shadow:none;text-align:left}
+.cpr{margin-top:16px;border-radius:22px;padding:18px;background:linear-gradient(135deg,#0b8a7d,#07665d);color:#fff}
+.cpr small{font-size:12px;font-weight:800;letter-spacing:2px}.cpr h3{margin:6px 0 4px;font-size:27px;line-height:1.1;color:#fff}.cpr p{margin:0 0 14px;font-size:14px}
+.cpr button{background:#fff;color:var(--ink);height:40px;padding:0 22px;box-shadow:none}
+.ctl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.ctl button{display:flex;align-items:center;gap:10px;height:80px;border-radius:18px;background:var(--p2);color:var(--ink);padding:12px;text-align:left;box-shadow:none}
+.ctl i{width:42px;height:42px;border-radius:50%;background:var(--tL);display:grid;place-items:center;font-style:normal;font-size:20px;flex:none}
+.ctl b{display:block;font-size:15px}.ctl small{display:block;font-size:12px;color:#5b6975;font-weight:500}
+.cfr{margin:18px 0 6px;font-size:18px;font-weight:900}
+button.cfx{display:flex;align-items:center;gap:12px;width:100%;height:50px;background:none;color:var(--ink);box-shadow:none;border-radius:0;border-bottom:1px solid #eef3f3;text-align:left;font-weight:700;padding:0;font-size:15px}
+button.cfx span{flex:1}button.cfx em{font-style:normal;color:#0a7a70;font-weight:800;font-size:14px}
+.cnav{position:fixed;left:0;right:0;bottom:0;z-index:700;display:flex;justify-content:space-around;background:#fff;border-radius:30px 30px 0 0;padding:8px 6px calc(8px + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 30px #06152b26}
+button.cnv{background:none;color:#5b6975;box-shadow:none;border-radius:20px;padding:8px 22px;font-weight:700;font-size:12px;display:grid;justify-items:center;gap:2px}
+button.cnv i{font-style:normal;font-size:20px}button.cnv.on{background:var(--tL);color:#0a7a70}
+</style>
+<style id="skin5">
+.sts{display:flex;gap:8px;width:100%;max-width:420px;margin-top:4px}
+.sts .sc{flex:1;background:#ffffff2e;border:1px solid #ffffff66;border-radius:18px;padding:8px 10px;color:#fff;text-align:center;backdrop-filter:blur(4px)}
+.sts .sc small{display:block;font-size:11px;font-weight:800}.sts .sc b{font-size:22px;font-weight:900;line-height:1.15}
+.prg{display:flex;align-items:center;gap:6px;margin:24px 0 2px}
+.prg .pt2{position:relative;flex:1;height:5px;border-radius:3px;background:#dbe8e3}
+.prg .pt2 s{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--t);transition:width .6s}
+.prg .pt2 em{position:absolute;top:-17px;transform:translateX(-50%);font-style:normal;font-size:22px;transition:left .6s}
+.prg .po{width:14px;height:14px;border-radius:50%;border:4px solid var(--t);flex:none}.prg .pd{width:14px;height:14px;border-radius:50%;background:#e0245e;flex:none}
+.prl{display:flex;justify-content:space-between;font-size:12px;color:#5b6975;font-weight:700;margin-bottom:8px}
+.pfh{text-align:center;margin:10px 0 16px}.pfh .av{margin:0 auto 8px}.pfh h2{margin:6px 0}
+</style>
 </head><body>
 
 <section id="auth">
@@ -247,11 +278,21 @@ button.mi{border-bottom:1px solid #eef3f3;padding:16px 4px}
 <section id="home" class="hidden">
  <div id="map"></div>
  <div id="cHero" class="hero2"><div class="h2in"><div class="wm"><span class="w1">IMPULSO</span><span class="w2"><i></i><b>RIDES</b></span><small>MOVILIDAD PRIVADA &amp; DELIVERY</small></div><h2>Tu viaje, nuestra prioridad</h2><div class="hc"><span>🏍️ Moto-taxi</span><span>📦 Delivery</span><span>⚡ Rápido</span></div><div class="ride">🏍️💨</div></div></div>
+<div id="cHome" class="hidden"><div class="chd"><div><small>Tu ubicación</small><b id="cLoc">Buscando...</b></div><div class="cav" id="cAv">IR</div></div>
+<button class="csr" id="cGo" type="button"><span>🔎</span>¿A dónde vas?</button>
+<div class="cpr"><small>LANZAMIENTO</small><h3>Tocuyito desde $0.88</h3><p>Otras zonas con descuentos de lanzamiento</p><button id="cPr" type="button">Pedir ahora</button></div>
+<div class="ctl"><button type="button" data-o="moto_taxi"><i>🏍️</i><span><b>Moto-taxi</b><small>Viaje rápido</small></span></button><button type="button" data-o="delivery"><i>📦</i><span><b>Delivery</b><small>Envía o recibe</small></span></button><button type="button" data-o="delivery" data-k="Encomienda"><i>🎁</i><span><b>Encomienda</b><small>Paquetes</small></span></button><button type="button" data-o="delivery" data-k="Documento"><i>📄</i><span><b>Documento</b><small>Entrega segura</small></span></button></div>
+<div class="cfr">Destinos frecuentes</div><div id="cFx"></div></div>
+<div id="pgCV" class="pgc hidden"><h2 class="pt">Mis viajes</h2><div id="cH2"></div></div>
+<div id="pgCA" class="pgc hidden"><div id="cAc"></div><button class="s out" style="width:100%;margin-top:14px">Cerrar sesión</button></div>
+<div id="cNav" class="cnav hidden"><button class="cnv on" data-c="home" type="button"><i>🏠</i>Inicio</button><button class="cnv" data-c="trips" type="button"><i>🕘</i>Viajes</button><button class="cnv" data-c="acct" type="button"><i>👤</i>Cuenta</button></div>
+ <div id="pgPF" class="pgc hidden" style="z-index:660"><button class="s sm" id="pfBack" type="button">‹ Volver</button><div id="pfBody"></div></div>
  <div id="pickBar" class="pickbar hidden"><b>Pon el pin rojo en la puerta exacta</b><span id="pkHint" class="m">Toca el mapa o arrastra el pin. Acerca con dos dedos.</span><div class="acts"><button id="pkOk" type="button">✓ Listo, es aquí</button><button id="pkX" class="s" type="button">Volver</button></div></div>
  <div class="top" id="topC"><div class="chipbar"><div class="mark" id="cMark" onclick="pickPhoto()">IR</div><b id="who"></b><button class="s sm" onclick="pickPhoto()" aria-label="Cambiar foto">📷</button></div><button class="s out">Salir</button></div>
 
  <div class="sheet hidden" id="cBox"><div class="grab"></div>
   <div id="cForm">
+   <button class="s sm" id="toHome" type="button">‹ Inicio</button>
    <h2>¿A dónde vas?</h2>
    <div class="chips"><button class="chip on" data-s="moto_taxi"><b>🏍️</b>Moto-taxi<small>Viaje rápido</small></button><button class="chip" data-s="delivery"><b>📦</b>Delivery<small>Envía o recibe</small></button></div>
    <div class="dl-only" id="dlTop" style="margin-top:12px"><div class="m"><b>Tipo de envío</b></div><div class="kinds"><button type="button" class="kd on" data-k="Encomienda">📦 Encomienda</button><button type="button" class="kd" data-k="Documento">📄 Documento</button><button type="button" class="kd" data-k="Objeto">🎁 Objeto</button></div><div class="search" style="margin-top:8px"><span>📝</span><input id="dwhat" maxlength="100" placeholder="¿Qué se va a buscar? Ej: sobre con documentos"></div><div class="kinds"><button type="button" class="kd on" data-p="here">📍 Recoger donde estoy</button><button type="button" class="kd" data-p="other">🏪 Recoger en otro lugar</button></div><div class="search hidden" id="dpickW" style="margin-top:8px"><span>🏪</span><input id="dpick" maxlength="120" placeholder="¿Dónde se busca? Dirección y referencia"></div></div>
@@ -275,7 +316,7 @@ button.mi{border-bottom:1px solid #eef3f3;padding:16px 4px}
  </div>
 
  <div id="dBox" class="hidden">
-  <div class="dtop" id="dTop"><div id="dstate" class="stp"></div><div id="dStats" class="stp hidden" style="margin-top:8px;font-size:14px;font-weight:800"></div>
+  <div class="dtop" id="dTop"><div id="dstate" class="stp"></div><div id="dStats" class="sts hidden"></div>
    <div id="pend" class="note hidden">Tu solicitud está pendiente. El administrador debe aprobarte antes de que puedas conectarte.</div>
    <div id="dmsg" class="hint" role="status"></div></div>
   <div id="cta" class="cta"><button id="onb">Conectarse</button></div>
@@ -289,7 +330,7 @@ button.mi{border-bottom:1px solid #eef3f3;padding:16px 4px}
    <h3 class="sec">Mi actividad</h3>
    <button class="mi" onclick="setTab('gan')">Ganancias<span>›</span></button>
    <button class="mi" onclick="setTab('viajes');setVt('mine')">Historial de viajes<span>›</span></button>
-   <h3 class="sec">Mi cuenta</h3><button class="s out" style="width:100%">Cerrar sesión</button></div>
+   <h3 class="sec">Mi cuenta</h3><button class="mi" onclick="openProfile()">Mi perfil<span>›</span></button><button class="s out" style="width:100%">Cerrar sesión</button></div>
   <nav class="nav">
    <button class="nv on" data-t="inicio"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg>Inicio</button>
    <button class="nv" data-t="gan"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M16 13h3M6 6V5a2 2 0 0 1 2-2h8"/></svg>Ganancias</button>
@@ -387,9 +428,9 @@ async function enterApp(u){
  profile=p;show('auth',false);
  if(p.role==='admin'){show('admin');loadAdmin();setInterval(loadAdmin,15000);return}
  show('home');initMap();
- $('who').textContent=p.full_name;paintMark();
- show('cBox',p.role==='client');show('topC',p.role==='client');show('dBox',p.role==='driver');
- if(p.role==='client'){locate();await loadClient();poll(loadClient);startRT(loadClient,[{event:'*',schema:'public',table:'trips',filter:'client_id=eq.'+user.id},{event:'*',schema:'public',table:'trip_offers'}])}
+ $('who').textContent=p.full_name;paintMark();$('cAv').textContent=((p.full_name||'?').trim()[0]||'?').toUpperCase();
+ show('cBox',false);show('topC',p.role==='client');show('dBox',p.role==='driver');
+ if(p.role==='client'){locate();await loadClient();homeSync();poll(loadClient);startRT(loadClient,[{event:'*',schema:'public',table:'trips',filter:'client_id=eq.'+user.id},{event:'*',schema:'public',table:'trip_offers'}])}
  else{await loadDriver();setTab('inicio');poll(loadDriver);setInterval(()=>{if(driver&&driver.status==='approved'&&driver.online)pushLoc()},15000);if(driver&&driver.status==='approved'&&driver.online)pushLoc();startRT(loadDriver,[{event:'*',schema:'public',table:'trips'},{event:'*',schema:'public',table:'trip_offers'}])}
 }
 
@@ -426,7 +467,7 @@ function locate(){
  if(!navigator.geolocation){say('cmsg','Tu dispositivo no tiene GPS.',1);return}
  $('orig').textContent='Buscando tu ubicación...';
  navigator.geolocation.getCurrentPosition(p=>{
-  me={lat:p.coords.latitude,lng:p.coords.longitude};$('orig').textContent='Mi ubicación actual';say('cmsg','');
+  me={lat:p.coords.latitude,lng:p.coords.longitude};$('orig').textContent='Mi ubicación actual';reverseName(me.lat,me.lng).then(n=>{$('cLoc').textContent=n.split(',')[0]});say('cmsg','');
   if(!cur)drawPts([{...me,c:'#14b8a6'},dest&&{...dest,c:'#e0245e'}],!!dest);
  },e=>{$('orig').textContent='Sin ubicación';say('cmsg','No se pudo obtener el GPS: '+e.message,1)},{enableHighAccuracy:true,timeout:15000});
 }
@@ -462,7 +503,8 @@ async function roadKm(a,b){
 async function quote(){
  if(!me||!dest)return;
  const km=await roadKm(me,dest);sug=sugg(km);
- $('qkm').textContent=km.toFixed(1)+' km';$('qsug').textContent=money(sug);show('qinfo');
+ const fx=fixedP!=null&&fixedAt&&dist(fixedAt.lat,fixedAt.lng,dest.lat,dest.lng)<.4;if(fx)sug=fixedP;
+ $('qkm').textContent=km.toFixed(1)+' km';$('qsug').textContent=money(sug)+(fx?' · tarifa fija':'');show('qinfo');
  $('price').value=sug.toFixed(2);
 }
 const adj=d=>{const v=Number($('price').value)||sug||MIN_PRECIO;$('price').value=Math.max(MIN_PRECIO,v+d).toFixed(2)};
@@ -496,6 +538,7 @@ async function reverseName(lat,lng){
   return(j.display_name||'').split(',').slice(0,3).join(',').trim()||'Punto marcado en el mapa'}catch(e){return'Punto marcado en el mapa'}
 }
 async function setDest(lat,lng,label,ok,fit){
+ if(pendFx){fixedP=pendFx.p;fixedAt={lat,lng};pendFx=null}
  dest={lat,lng,label:label||$('dest').value.trim()||'Punto marcado en el mapa'};destOK=!!ok;show('sugs',false);
  if(label)$('dest').value=label;
  drawPts([me&&{...me,c:'#14b8a6'},{...dest,c:'#e0245e',drag:true}],true,!fit);
@@ -518,6 +561,7 @@ $('dest').onchange=async()=>{
   const box=$('sugs');box.classList.remove('hidden');
   box.innerHTML=a.map((x,i)=>{const p=String(x.display_name).split(',');return `<button type="button" data-i="${i}">${esc(p.slice(0,2).join(',').trim())}<small>${esc(p.slice(2,5).join(',').trim())}</small></button>`}).join('');
   box.querySelectorAll('button').forEach(b=>b.onclick=()=>{const x=a[+b.dataset.i];setDest(+x.lat,+x.lon,String(x.display_name).split(',').slice(0,3).join(',').trim(),true,false);say('cmsg','✓ Destino elegido. Agrega una referencia (casa azul, portón negro...).')});
+  if(pendFx&&box.querySelector('button'))box.querySelector('button').click();
  }catch(e){say('cmsg',e.message||String(e),1)}
 };
 /* ---------- Delivery, pagos y alertas ---------- */
@@ -628,7 +672,7 @@ window.acceptOffer=async id=>{const{error}=await db.rpc('accept_offer',{p_offer_
 async function loadClient(){
  const{data,error}=await db.from('trips').select('*').eq('client_id',user.id).order('created_at',{ascending:false}).limit(10);
  if(error){say('cmsg',error.message,1);return}
- const t=(data||[]).find(x=>LIVE.includes(x.status));cur=t||null;heroSync();tripEvents(t,data);
+ const t=(data||[]).find(x=>LIVE.includes(x.status));cur=t||null;heroSync();homeSync();tripEvents(t,data);
  show('cForm',!t);show('cTrip',!!t);
  $('hist').innerHTML=(data||[]).filter(x=>!LIVE.includes(x.status)).slice(0,4).map(x=>`<div class="row"><div><b>${esc(x.destination)}</b><div class="m">${new Date(x.created_at).toLocaleDateString()}</div></div><div style="text-align:right">${money(x.price)}<div class="pill">${ST[x.status]||esc(x.status)}</div></div></div>`).join('')||'<div class="m">Aquí verás tus viajes anteriores.</div>';
  watchDriver(t&&t.driver_id||null);
@@ -640,7 +684,7 @@ async function loadClient(){
   ct=await contact(t.id);
   const{data:d}=await db.from('drivers').select('lat,lng').eq('id',t.driver_id).maybeSingle();dp=d;
  }
- $('cTrip').innerHTML=`<div class="stat">${t.status==='requested'?'Buscando motorizado...':ST[t.status]}</div>${route(t)}${oh}${cb}${who(ct,'Tu motorizado')}${payBox(t)}${t.status!=='in_progress'?`<button class="d" style="width:100%;margin-top:8px" onclick="cancelTrip('${t.id}')">Cancelar viaje</button>`:''}`;
+ $('cTrip').innerHTML=`<div class="stat">${t.status==='requested'?'Buscando motorizado...':ST[t.status]}</div>${prog(t)}${route(t)}${oh}${cb}${who(ct,'Tu motorizado')}${payBox(t)}${t.status!=='in_progress'?`<button class="d" style="width:100%;margin-top:8px" onclick="cancelTrip('${t.id}')">Cancelar viaje</button>`:''}`;
  const s=t.id+t.status+(dp?dp.lat+','+dp.lng:'');
  if(s!==sig){sig=s;drawPts([{lat:t.origin_lat,lng:t.origin_lng,c:'#14b8a6'},{lat:t.destination_lat,lng:t.destination_lng,c:'#e0245e'},dp&&{...dp,c:'#02062a'}],true)}
 }
@@ -656,7 +700,7 @@ window.cancelTrip=async id=>{
 let dtrip=null,tab='inicio',vt='disp';
 const TABS=['inicio','gan','viajes','menu'];
 function vis(){show('dTop',tab==='inicio');show('cta',tab==='inicio'&&!dtrip&&!!driver&&driver.status==='approved');show('dTrip',tab==='inicio'&&!!dtrip)}
-function setTab(t){tab=t;TABS.forEach(k=>{if(k!=='inicio')show('pg_'+k,k===t);document.querySelector('.nv[data-t="'+k+'"]').classList.toggle('on',k===t)});
+function setTab(t){tab=t;show('pgPF',false);TABS.forEach(k=>{if(k!=='inicio')show('pg_'+k,k===t);document.querySelector('.nv[data-t="'+k+'"]').classList.toggle('on',k===t)});
  if(t==='gan')loadGan();if(t==='viajes')loadViajes();if(t==='menu')renderMenu();vis()}
 document.querySelectorAll('.nv').forEach(b=>b.onclick=()=>setTab(b.dataset.t));
 function setVt(v){vt=v;show('dReq',v==='disp');show('dHist',v==='mine');$('sgD').classList.toggle('on',v==='disp');$('sgM').classList.toggle('on',v==='mine');if(v==='mine')loadViajes()}
@@ -700,7 +744,7 @@ async function loadDriver(){
   else{$('dReq').innerHTML='<div class="empty">Conéctate para ver los viajes disponibles.</div>';show('vdot',false);seenReq=null}
   const s='idle'+d.lat;if(s!==sig){sig=s;drawPts([{lat:d.lat,lng:d.lng,c:'#02062a'}])}
  }
- {const on=ok&&d.online&&!t;show('dStats',on);if(on){const t0=new Date();t0.setHours(0,0,0,0);const dn=(mine||[]).filter(x=>x.status==='completed'&&new Date(x.updated_at||x.created_at)>=t0),n=window.reqN||0;$('dStats').textContent=`Hoy: ${money(dn.reduce((q,x)=>q+Number(x.price||0),0))} · ${dn.length} viaje${dn.length===1?'':'s'} · ${n} solicitud${n===1?'':'es'}`}}
+ {const on=ok&&d.online&&!t;show('dStats',on);if(on){const t0=new Date();t0.setHours(0,0,0,0);const dn=(mine||[]).filter(x=>x.status==='completed'&&new Date(x.updated_at||x.created_at)>=t0),n=window.reqN||0;$('dStats').innerHTML=`<div class="sc"><small>Ganancias hoy</small><b>${money(dn.reduce((q,x)=>q+Number(x.price||0),0))}</b></div><div class="sc"><small>Viajes hoy</small><b>${dn.length}</b></div><div class="sc"><small>Solicitudes</small><b>${n}</b></div>`}}
  vis();
 }
 /* ---------- Alerta de viajes nuevos (sonido + vibración) ---------- */
@@ -796,7 +840,7 @@ $('avIn').onchange=async e=>{
   if(e2)throw e2;
   profile.avatar_url=url;
   if(old){const k=old.split('/avatars/')[1];if(k)db.storage.from('avatars').remove([k])}
-  paintMark();if(profile.role==='driver')renderMenu();
+  paintMark();if(profile.role==='driver')renderMenu();if(!$('pgPF').classList.contains('hidden'))renderProfile();if(profile.role==='client')renderAc();
  }catch(err){alert('No se pudo subir la foto. '+(err.message||''))}
 };
 
@@ -806,7 +850,7 @@ function renderMenu(){
  $('mMoto').innerHTML=`<div class="m">Moto</div><b class="big">${esc(driver?.moto_model||'-')}</b>`;
 }
 window.changeDriverPhone=async()=>{
- if(!user||!profile||profile.role!=='driver')return;
+ if(!user||!profile)return;
  const entered=prompt('Escribe tu nuevo número de teléfono / WhatsApp:',profile.phone||'');
  if(entered===null)return;
  const phone=entered.trim();
@@ -819,7 +863,7 @@ window.changeDriverPhone=async()=>{
   const{error}=await db.from('profiles').update({phone}).eq('id',user.id);
   if(error)throw error;
   profile.phone=phone;
-  renderMenu();
+  if(profile.role==='driver')renderMenu();if(!$('pgPF').classList.contains('hidden'))renderProfile();
   alert('Tu teléfono fue actualizado.');
  }catch(err){alert('No se pudo actualizar el teléfono. '+(err.message||''));btns.forEach(b=>b.disabled=false)}
 };
@@ -854,7 +898,68 @@ document.querySelectorAll('.sheet').forEach(s=>{
  g.addEventListener('pointerup',end);g.addEventListener('pointercancel',end);
 });
 
+/* ---------- Inicio del cliente (diseño nuevo) ---------- */
+let formOpen=false,cTab='home',pendFx=null,fixedP=null,fixedAt=null;
+const FX=[{n:'Plaza Bolívar, Tocuyito',q:'Plaza Bolívar Tocuyito',p:null,t:'Desde $0.88'},{n:'Puente Santa Rosa, Guajiros',q:'Puente Santa Rosa Guajiros',p:4.5,t:'$4.50'},{n:'Big Low',q:'Big Low',p:8.8,t:'$8.80'}];
+function homeSync(){
+ if(!profile||profile.role!=='client')return;
+ if(cur)formOpen=false;
+ const h=!cur&&!formOpen&&!picking;
+ show('cHome',h&&cTab==='home');show('pgCV',h&&cTab==='trips');show('pgCA',h&&cTab==='acct');show('cNav',h);
+ show('cBox',!h&&!picking);
+}
+function openForm(s,k,fx){
+ formOpen=true;pendFx=null;
+ const c=document.querySelector('.chip[data-s="'+s+'"]');if(c)c.click();
+ if(k){const b=document.querySelector('.kd[data-k="'+k+'"]');if(b)b.click()}
+ homeSync();
+ if(fx){pendFx=fx;$('dest').value=fx.q;$('dest').onchange()}else setTimeout(()=>$('dest').focus(),60);
+}
+function renderAc(){$('cAc').innerHTML=`<div class="card"><div class="row" style="justify-content:flex-start;gap:14px">${avatar(profile.avatar_url,profile.full_name,64)}<div><b class="big">${esc(profile.full_name)}</b><div class="m">${esc(profile.phone||'')}</div></div></div></div><button class="mi" onclick="openProfile()">Mi perfil<span>›</span></button>`}
+function setCT(t){cTab=t;show('pgPF',false);if(t==='trips')$('cH2').innerHTML=$('hist').innerHTML||'<div class="empty">Aún no tienes viajes.</div>';if(t==='acct')renderAc();homeSync();document.querySelectorAll('.cnv').forEach(b=>b.classList.toggle('on',b.dataset.c===t))}
+document.querySelectorAll('.cnv').forEach(b=>b.onclick=()=>setCT(b.dataset.c));
+const prog=t=>{const p={requested:6,accepted:38,in_progress:72,completed:100}[t.status]||6;return `<div class="prg"><i class="po"></i><div class="pt2"><s style="width:${p}%"></s><em style="left:${p}%">🏍️</em></div><i class="pd"></i></div><div class="prl"><span>Tu ubicación</span><span>Destino</span></div>`};
+window.openProfile=()=>{show('pgPF');renderProfile()};
+$('pfBack').onclick=()=>show('pgPF',false);
+async function renderProfile(){
+ const b=$('pfBody'),isD=profile.role==='driver';
+ b.innerHTML='<div class="empty">Cargando...</div>';
+ let city='',st={n:0,c:0,sum:0};
+ try{const{data:c}=await db.from('cities').select('name').eq('id',profile.city_id).maybeSingle();if(c)city=c.name}catch(e){}
+ try{const{data}=await db.from('trips').select('status,price').eq(isD?'driver_id':'client_id',user.id).limit(1000);(data||[]).forEach(x=>{st.n++;if(x.status==='completed'){st.c++;st.sum+=Number(x.price||0)}})}catch(e){}
+ const ok=isD&&driver&&driver.status==='approved';
+ const kv=(a,v)=>v?`<div class="kv"><span>${a}</span><b>${esc(v)}</b></div>`:'';
+ b.innerHTML=`<div class="pfh">${avatar(profile.avatar_url,profile.full_name,92)}<h2>${esc(profile.full_name)}</h2><span class="bdg${isD&&!ok?' w':''}">${isD?(ok?'Motorizado aprobado':'Motorizado pendiente'):'Cliente'}</span><div style="margin-top:10px"><button class="s sm" onclick="pickPhoto()">Cambiar foto</button></div></div>
+ <div class="card">${kv('Teléfono',profile.phone||'Sin teléfono')}${kv('Correo',user.email)}${kv('Ciudad',city)}${kv('Miembro desde',profile.created_at?new Date(profile.created_at).toLocaleDateString():'')}${isD?kv('Moto',driver&&driver.moto_model):''}</div>
+ <div class="card">${kv('Viajes completados',String(st.c))}${kv('Viajes en total',String(st.n))}${isD?kv('Ganancias acumuladas',money(st.sum)):kv('Total gastado',money(st.sum))}</div>
+ <button class="s" style="width:100%" onclick="changeDriverPhone()">Cambiar teléfono</button>`;
+}
+document.querySelectorAll('.ctl button').forEach(b=>b.onclick=()=>openForm(b.dataset.o,b.dataset.k));
+$('cGo').onclick=()=>openForm('moto_taxi');$('cPr').onclick=()=>openForm('moto_taxi');
+$('toHome').onclick=()=>{formOpen=false;pendFx=null;homeSync()};
+$('dest').addEventListener('input',()=>{pendFx=null});
+$('cFx').innerHTML=FX.map((x,i)=>`<button class="cfx" type="button" data-i="${i}">📍<span>${esc(x.n)}</span><em>${esc(x.t)}</em></button>`).join('');
+document.querySelectorAll('.cfx').forEach(b=>b.onclick=()=>{const x=FX[+b.dataset.i];openForm('moto_taxi',null,{q:x.q,p:x.p})});
+
 /* ---------- Inicio ---------- */
+/* ---------- Modo demo: ver el diseño sin iniciar sesión (agrega #demo-cliente o #demo-moto al link) ---------- */
+function demoMode(){
+ const tag=document.createElement('div');tag.style.cssText='position:fixed;top:calc(4px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:9999;background:#06152b;color:#fff;font:800 11px system-ui;padding:3px 10px;border-radius:10px;letter-spacing:1px';tag.textContent='MODO DEMO';document.body.appendChild(tag);
+ const drv=location.hash.includes('moto');
+ user={id:'demo',email:'demo@impulso.app'};
+ profile={id:'demo',role:drv?'driver':'client',full_name:drv?'Pedro Motorizado':'Cliente Demo',phone:'0412-0000000',is_active:true,avatar_url:null};
+ show('auth',false);show('home');initMap();
+ $('who').textContent=profile.full_name;$('cAv').textContent=profile.full_name[0];
+ show('cBox',false);show('topC',!drv);show('dBox',drv);
+ if(!drv){cur=null;homeSync();$('cLoc').textContent='La Honda, Tocuyito';return}
+ driver={status:'approved',online:true,moto_model:'Empire Keeway 150',lat:10.18,lng:-68};
+ $('dstate').innerHTML='<small>Estado</small><b><i class="sd on"></i>Conectado</b>';
+ $('onb').textContent='Desconectarse';$('onb').classList.add('off');show('pend',false);
+ $('dStats').innerHTML='<div class="sc"><small>Ganancias hoy</small><b>$0.88</b></div><div class="sc"><small>Viajes hoy</small><b>1</b></div><div class="sc"><small>Solicitudes</small><b>1</b></div>';
+ show('dStats',true);setTab('inicio');
+ setTimeout(()=>reqPopup({id:'demo',destination:'Plaza Bolívar, Tocuyito',client_counter:null,service:'moto_taxi'},0.88),700);
+}
+if(location.hash.startsWith('#demo'))demoMode();else
 (async()=>{await loadCities();const{data:{session}}=await db.auth.getSession();if(session)await enterApp(session.user)})();
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script></body></html>
