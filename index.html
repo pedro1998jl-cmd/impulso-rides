@@ -218,7 +218,7 @@ body:not(.dlv) .dl-only{display:none!important}body.dlv .tx-only{display:none!im
    <div class="search" style="margin-top:8px"><span>🏠</span><input id="ref" maxlength="80" placeholder="Referencia: casa azul, portón negro..." aria-label="Referencia del lugar"></div>
    <div class="dl-only" id="dlRcv"><div class="search" style="margin-top:8px"><span>👤</span><input id="dname" maxlength="60" placeholder="¿A quién se entrega? Nombre"></div><div class="search" style="margin-top:8px"><span>📞</span><input id="dtel" type="tel" maxlength="20" placeholder="Teléfono de quien recibe"></div></div>
    <div id="qinfo" class="qbox hidden"><div class="kv"><span>Distancia</span><b id="qkm"></b></div><div class="kv"><span>Precio estimado</span><b id="qsug" class="tl"></b></div></div>
-      <div class="offer hidden"><button class="s" id="pm" aria-label="Bajar precio">−</button><div class="search"><span>💵</span><input id="price" type="number" min="0.01" step="0.01" placeholder="Tu precio (USD)" aria-label="Tu precio en dólares"></div><button class="s" id="pp" aria-label="Subir precio">+</button></div>
+      <div class="offer hidden"><button class="s" id="pm" aria-label="Bajar precio">−</button><div class="search"><span>💵</span><input id="price" type="number" min="0.88" step="0.01" placeholder="Tu precio (USD)" aria-label="Tu precio en dólares"></div><button class="s" id="pp" aria-label="Subir precio">+</button></div>
    <div class="search tx-only" style="margin-top:8px"><span>📌</span><input id="oref" maxlength="80" placeholder="¿Dónde te recojo? Ej: frente a la panadería" aria-label="Referencia de recogida"></div>
    <div class="m" style="margin-top:8px">El motorizado te dirá el precio. Si no te sirve, podrás proponer el tuyo.</div>
    <button id="go" style="width:100%;margin-top:14px;font-size:16px;padding:17px">Solicitar viaje</button>
@@ -278,7 +278,7 @@ const wa=p=>{let d=String(p||'').replace(/\D/g,'');if(d.startsWith('0'))d='58'+d
 const dist=(a,b,c,d)=>{const r=x=>x*Math.PI/180,h=Math.sin(r(c-a)/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(r(d-b)/2)**2;return 12742*Math.asin(Math.sqrt(h))};
 let user,profile,driver,map,layer,me=null,dest=null,svc='moto_taxi',tick=0,sig='';
 let seenReq=null,AC=null;
-const KM_POR_USD=2.89,MIN_PRECIO=0.5;
+const KM_POR_USD=2.89,MIN_PRECIO=0.88;
 const sugg=km=>Math.max(MIN_PRECIO,Math.round(km/KM_POR_USD*100)/100);
 let sug=0;
 
@@ -387,7 +387,7 @@ function locate(){
 }
 $('go').onclick=async()=>{
  if(!me){say('cmsg','Activa tu ubicación para continuar.',1);return}
- const price=Number($('price').value)||MIN_PRECIO;
+ const price=Math.max(MIN_PRECIO,Number($('price').value)||MIN_PRECIO);
  const typed=$('dest').value.trim(),ref=$('ref').value.trim();
  if(!dest&&!typed){say('cmsg','Escribe a dónde vas.',1);return}
  if(!dest&&!ref){say('cmsg','No encontramos el punto exacto: escribe una referencia clara (calle, casa, color) para el motorizado.',1);return}
@@ -420,7 +420,7 @@ async function quote(){
  $('qkm').textContent=km.toFixed(1)+' km';$('qsug').textContent=money(sug);show('qinfo');
  $('price').value=sug.toFixed(2);
 }
-const adj=d=>{const v=Number($('price').value)||sug||MIN_PRECIO;$('price').value=Math.max(.1,v+d).toFixed(2)};
+const adj=d=>{const v=Number($('price').value)||sug||MIN_PRECIO;$('price').value=Math.max(MIN_PRECIO,v+d).toFixed(2)};
 $('pm').onclick=()=>adj(-.1);$('pp').onclick=()=>adj(.1);
 /* ---------- Destino exacto (buscar, elegir, mover el pin y confirmar) ---------- */
 let picking=false;
@@ -757,9 +757,27 @@ $('avIn').onchange=async e=>{
 
 function renderMenu(){
  const ok=driver&&driver.status==='approved';
- $('mProf').innerHTML=`<div class="row" style="justify-content:flex-start;gap:14px">${avatar(profile.avatar_url,profile.full_name,64)}<div><b class="big">${esc(profile.full_name)}</b><div><span class="bdg${ok?'':' w'}">${ok?'Aprobado':'Pendiente'}</span></div><div class="m">${esc(profile.phone||'')}</div></div></div><button class="s sm" style="margin-top:10px" onclick="pickPhoto()">Cambiar foto</button>`;
+ $('mProf').innerHTML=`<div class="row" style="justify-content:flex-start;gap:14px">${avatar(profile.avatar_url,profile.full_name,64)}<div><b class="big">${esc(profile.full_name)}</b><div><span class="bdg${ok?'':' w'}">${ok?'Aprobado':'Pendiente'}</span></div><div class="m">${esc(profile.phone||'Sin teléfono')}</div></div></div><div class="acts" style="margin-top:10px"><button class="s sm" onclick="pickPhoto()">Cambiar foto</button><button class="s sm" onclick="changeDriverPhone()">Cambiar teléfono</button></div>`;
  $('mMoto').innerHTML=`<div class="m">Moto</div><b class="big">${esc(driver?.moto_model||'-')}</b>`;
 }
+window.changeDriverPhone=async()=>{
+ if(!user||!profile||profile.role!=='driver')return;
+ const entered=prompt('Escribe tu nuevo número de teléfono / WhatsApp:',profile.phone||'');
+ if(entered===null)return;
+ const phone=entered.trim();
+ if(phone.length<7||phone.length>20||!/^[+0-9()\s.-]+$/.test(phone)){
+  alert('Ingresa un número válido (entre 7 y 20 caracteres).');return;
+ }
+ if(phone===String(profile.phone||''))return;
+ const btns=document.querySelectorAll('#mProf button');btns.forEach(b=>b.disabled=true);
+ try{
+  const{error}=await db.from('profiles').update({phone}).eq('id',user.id);
+  if(error)throw error;
+  profile.phone=phone;
+  renderMenu();
+  alert('Tu teléfono fue actualizado.');
+ }catch(err){alert('No se pudo actualizar el teléfono. '+(err.message||''));btns.forEach(b=>b.disabled=false)}
+};
 window.acceptTrip=async id=>{const{error}=await db.rpc('accept_trip',{p_trip_id:id});if(error)alert(error.message);sig='';loadDriver()};
 let advBusy=false;
 window.advance=async(id,s)=>{
