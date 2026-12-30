@@ -1,824 +1,773 @@
-<!doctype html>
-<html lang="es"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#14b8a6">
-<meta name="description" content="IMPULSO RIDES. Moto-taxi y delivery.">
-<link rel="manifest" href="./manifest.json"><link rel="icon" href="./icon.svg" type="image/svg+xml">
-<title>IMPULSO RIDES</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<style>
-:root{--t:#14b8a6;--ink:#02062a;--pk:#e0245e;--bg:#fcfcfd;--p:#fff;--p2:#f1f1f5;--ln:#dedee6;--m:#6b6b76;--g:#14b8a6}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-button,input,select{font:inherit}
-button,.btn{display:inline-block;border:0;border-radius:30px;padding:14px 20px;background:var(--ink);color:#fff;font-weight:800;text-align:center;text-decoration:none;cursor:pointer}
-button:active,.btn:active{transform:scale(.97)}
-button.s,.btn.s{background:var(--p2);color:var(--ink)}button.d{background:#fde8ef;color:var(--pk)}.btn.w{background:var(--p2);color:var(--ink)}.btn.g{background:var(--t);color:var(--ink)}
-button.sm{padding:8px 14px;font-size:13px}button:disabled{opacity:.45}
-button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--t);outline-offset:2px}
-input,select{width:100%;padding:15px;border-radius:16px;border:1px solid var(--ln);background:var(--p);color:var(--ink)}
-label{display:block;font-size:13px;color:var(--m);margin:12px 0 5px}
-h2{font-size:22px;margin:4px 0 12px}h3{font-size:15px;margin:18px 0 8px}
-.hidden{display:none!important}.m{color:var(--m);font-size:13px}.hint{font-size:13px;color:var(--m);min-height:18px;margin-top:8px}.err{color:var(--pk)}
-.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0}
-.pill{display:inline-block;padding:5px 11px;border-radius:20px;background:var(--p2);font-size:12px;font-weight:700}.pill.on{background:#d9f7ee;color:#0b7a60}
-.mark{width:36px;height:36px;border-radius:50%;background:var(--ink);display:grid;place-items:center;font-weight:900;color:var(--t);flex:none;font-size:13px}
-.chipbar{display:flex;align-items:center;gap:9px;background:#fff;border-radius:30px;padding:5px 16px 5px 5px;box-shadow:0 4px 18px #0002}
-#auth{min-height:100%;display:flex;flex-direction:column;background:var(--ink)}
-.hero{position:relative;overflow:hidden;padding:calc(38px + env(safe-area-inset-top)) 24px 34px;text-align:center;color:#fff;background:radial-gradient(90% 80% at 50% 0,#0f3d4a,var(--ink))}
-.hero::before{content:"";position:absolute;inset:0;background-image:linear-gradient(#14b8a61f 1px,transparent 1px),linear-gradient(90deg,#14b8a61f 1px,transparent 1px);background-size:34px 34px;-webkit-mask-image:linear-gradient(#000,transparent);mask-image:linear-gradient(#000,transparent)}
-.hero>*{position:relative}
-.logo{width:84px;height:84px;margin:0 auto 16px;border-radius:50%;background:var(--t);color:var(--ink);display:grid;place-items:center;font-size:34px;font-weight:900;box-shadow:0 12px 40px #14b8a655}
-.hero h1{font-size:34px;line-height:1.05;margin:0 0 10px}.hero p{margin:0 auto;max-width:300px;color:#b9c2d6}
-.feat{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:18px}.feat span{background:#ffffff1a;padding:7px 13px;border-radius:20px;font-size:13px;font-weight:700}
-.box{flex:1;width:100%;max-width:480px;margin:0 auto;background:var(--bg);border-radius:32px 32px 0 0;padding:26px 22px calc(28px + env(safe-area-inset-bottom))}
-.box h2{font-size:20px}.box .acts{display:flex;gap:8px;margin-top:16px}.box .acts>*{flex:1}
-#map{display:none}
-.top{position:fixed;top:0;left:0;right:0;z-index:600;display:flex;justify-content:space-between;align-items:center;padding:calc(10px + env(safe-area-inset-top)) 12px 0;pointer-events:none}
-.top>*{pointer-events:auto}.top .out{box-shadow:0 4px 18px #0002;background:#fff}
-.sheet{position:fixed;left:0;right:0;bottom:0;z-index:600;height:50vh;max-height:90vh;overflow-y:auto;overscroll-behavior:contain;background:var(--bg);border-radius:30px 30px 0 0;padding:0 18px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -8px 36px #0003;border:1px solid var(--ln);max-width:560px;margin:0 auto}
-.grab{position:sticky;top:0;z-index:2;height:30px;margin:0 -18px 4px;display:flex;align-items:center;justify-content:center;touch-action:none;cursor:grab;background:var(--bg)}
-.grab::after{content:"";width:44px;height:5px;background:#cfcfd8;border-radius:3px}
-.chips{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-button.chip{background:var(--p);color:var(--ink);border:2px solid var(--ln);border-radius:20px;text-align:left;padding:12px 14px;line-height:1.25}
-button.chip b{display:block;font-size:26px}button.chip small{display:block;color:var(--m);font-weight:500;font-size:12px}
-button.chip.on{border-color:var(--t);background:#e9fbf6}
-.search{display:flex;align-items:center;gap:10px;background:var(--p);border:1px solid var(--ln);border-radius:18px;padding:0 14px;margin-top:10px}
-.search input{border:0;background:transparent;padding:15px 0}.search input:focus-visible{outline:0}.search:focus-within{border-color:var(--t)}
-.rt{display:flex;gap:10px;align-items:flex-start;padding:6px 0}.rt span{flex:1}.rt small{display:block;color:var(--m);font-weight:700;font-size:13px}
-.dot{width:16px;height:16px;border-radius:50%;margin-top:3px;flex:none}.dot.a{background:#fff;border:5px solid var(--t)}.dot.b{background:var(--pk)}
-.big{font-size:20px}.stat{font-size:20px;font-weight:800;margin:2px 0 8px}
-.note{background:#fff4e0;color:#7a4b00;border-radius:14px;padding:12px;font-size:13px;margin:10px 0}
-.acts{display:flex;gap:6px}.acts .btn{padding:10px 14px}
-.pin{width:20px;height:20px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 10px #0006}
-.at{text-align:center;color:#999;font-size:11px;margin:14px 0 0}
-.card{background:var(--p);border:1px solid var(--ln);border-radius:22px;padding:14px 16px;margin:10px 0;box-shadow:0 2px 10px #0000000d}
-.kv{display:flex;justify-content:space-between;padding:4px 0;color:var(--m)}.kv b{color:var(--ink)}.tl{color:#16b08a!important}
-.av{width:52px;height:52px;border-radius:50%;background:var(--p2);display:grid;place-items:center;font-size:22px;font-weight:800;flex:none;overflow:hidden}.av img,.mark img{width:100%;height:100%;object-fit:cover;display:block}.mark{overflow:hidden}.wr{display:flex;align-items:center;gap:12px;min-width:0}.sugs{margin-top:8px;border:1px solid var(--ln);border-radius:16px;overflow:hidden;background:var(--p)}.sugs button{display:block;width:100%;background:none;color:var(--ink);border-radius:0;text-align:left;font-weight:600;padding:12px 14px;border-bottom:1px solid var(--ln)}.sugs button:last-child{border-bottom:0}.sugs small{display:block;color:var(--m);font-weight:400;font-size:12px}.av img,.mark img{cursor:zoom-in}.lb{position:fixed;inset:0;z-index:5000;background:rgba(2,6,42,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;animation:lbin .15s ease-out}.lb img{max-width:100%;max-height:76vh;border-radius:22px;object-fit:contain;background:#fff;box-shadow:0 10px 40px #0008}.lb b{color:#fff;font-size:18px}.lb .x{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:16px;width:44px;height:44px;border-radius:50%;padding:0;background:#ffffff26;color:#fff;font-size:22px}@keyframes lbin{from{opacity:0}to{opacity:1}}.lk{display:inline-block;margin-top:4px;font-size:13px;font-weight:700;color:var(--ink);text-decoration:underline}
-.card hr{border:0;border-top:1px solid var(--ln);margin:8px 0}
-.card .btn,.card .out2{display:block;width:100%;margin-top:10px;padding:16px}
-.out2{background:#fff;color:var(--ink);border:2px solid var(--ink)}
-.empty{text-align:center;color:var(--m);padding:40px 10px}
-.dtop{position:fixed;top:0;left:0;right:0;z-index:600;padding:calc(12px + env(safe-area-inset-top)) 16px 0;display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none}
-.dtop>*{pointer-events:auto}
-.stp{background:#fff;border-radius:30px;padding:8px 36px;text-align:center;box-shadow:0 4px 18px #0003;line-height:1.2}
-.stp small{display:block;color:var(--m);font-size:13px}.stp b{font-size:19px}
-.sd{display:inline-block;width:10px;height:10px;border-radius:50%;background:#aaa;margin-right:7px}.sd.on{background:var(--t)}
-.dtop .note,.dtop .hint{background:#fff;border-radius:14px;padding:8px 12px;margin:0;box-shadow:0 4px 14px #0002;max-width:420px}.dtop .hint:empty{display:none}
-.cta{position:fixed;left:18px;right:18px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:600}
-#onb{width:100%;padding:20px;font-size:18px;border-radius:40px;box-shadow:0 8px 24px #02062a55}#onb.off{background:var(--pk)}
-.float{position:fixed;left:12px;right:12px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:600;background:#fff;border-radius:26px;padding:16px;max-height:58vh;overflow:auto;box-shadow:0 -4px 30px #0004;max-width:560px;margin:0 auto}
-.nav{position:fixed;left:0;right:0;bottom:0;z-index:700;display:flex;justify-content:space-around;background:#fff;border-radius:30px 30px 0 0;border:1px solid var(--ln);padding:10px 4px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -6px 30px #0002}
-button.nv{background:none;color:var(--ink);padding:4px 10px;border-radius:12px;font-weight:600;font-size:13px;display:flex;flex-direction:column;align-items:center;gap:3px;position:relative}
-button.nv.on{color:var(--t)}.nv svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.vd{position:absolute;top:2px;right:12px;width:11px;height:11px;border-radius:50%;background:var(--pk)}
-.page{position:fixed;inset:0;z-index:650;background:#f3f3f7;overflow:auto;padding:calc(20px + env(safe-area-inset-top)) 18px 120px}
-.page.g{padding:0 0 120px}.pt{text-align:center;font-size:21px;margin:0 0 14px}
-.ghd{background:var(--ink);color:#fff;text-align:center;padding:calc(18px + env(safe-area-inset-top)) 10px 26px}
-.gt{font-size:42px;font-weight:800}.gl{letter-spacing:3px;font-size:16px}.gb{padding:0 16px}
-.mv{display:flex;justify-content:space-between;align-items:center}
-.seg{display:flex;background:#e8e8ee;border-radius:30px;padding:5px;margin-bottom:12px}
-.seg button{flex:1;background:none;color:var(--m);padding:11px}.seg button.on{background:#fff;color:var(--ink)}
-.bdg{display:inline-block;background:var(--t);color:var(--ink);font-weight:800;font-size:13px;padding:2px 14px;border-radius:20px;margin:3px 0}.bdg.w{background:#ffd9a0}
-.sec{font-size:19px;margin:24px 0 6px}
-button.mi{display:flex;justify-content:space-between;width:100%;background:none;color:var(--ink);font-weight:500;font-size:16px;padding:14px 4px;border-radius:0;border-bottom:1px solid var(--ln);text-align:left}
-#admin{max-width:700px;margin:auto;padding:0 14px 40px}.ah{display:flex;justify-content:space-between;align-items:center;padding:calc(12px + env(safe-area-inset-top)) 0}
-#admin .item{background:var(--p);border:1px solid var(--ln);border-radius:18px;padding:10px 14px;margin:8px 0}
-@media(prefers-reduced-motion:no-preference){.sheet{transition:height .25s cubic-bezier(.2,.8,.2,1)}}
-.offer{display:flex;gap:8px;align-items:center;margin-top:10px}.offer .search{margin:0;flex:1}.offer button{width:48px;height:48px;padding:0;font-size:24px;border-radius:50%;flex:none}
-.qbox{background:#e9fbf6;border-radius:16px;padding:8px 14px;margin-top:10px}
-</style><style id="skin">
-:root{--t:#14b8a6;--tD:#0c8f84;--tL:#e2f7f4;--ink:#06152b;--bg:#fff;--p2:#f1f6f6;--ln:#e0eae9;--g:#14b8a6;--m:#66737f}
-body{background:#fff}
-button,.btn{background:linear-gradient(135deg,var(--t),var(--tD));color:#fff;box-shadow:0 6px 16px #14b8a640}
-button.s,.btn.s,.btn.w{background:var(--p2);color:var(--ink);box-shadow:none}
-button.d{background:#fde8ef;color:var(--pk);box-shadow:none}
-.btn.g{background:linear-gradient(135deg,#25d366,#0fa04c);color:#fff}
-.sugs button,button.nv,button.mi,.seg button,button.chip,.out2,.top .out,button.s{box-shadow:none}
-.top .out{box-shadow:0 4px 18px #0002}
-.out2{border-color:var(--t);color:var(--tD)}
-button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible{outline-color:var(--t)}
-input,select{border-color:var(--ln);background:#fff}
-input:focus,select:focus{border-color:var(--t);box-shadow:0 0 0 3px #14b8a622;outline:0}
-/* entrada */
-#auth{background:#fff}
-.hero{background:#fff;color:var(--ink);padding-bottom:22px}
-.hero::before{background:repeating-linear-gradient(115deg,transparent 0 26px,#14b8a61c 26px 31px);-webkit-mask-image:linear-gradient(#000,transparent 80%);mask-image:linear-gradient(#000,transparent 80%)}
-.hero::after{content:"";position:absolute;right:-70px;top:-60px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,#14b8a640,transparent 70%)}
-.hero h1{font-size:30px;font-weight:900;letter-spacing:-.5px}.hero h1 em{font-style:normal;color:var(--tD)}
-.hero p{color:var(--m)}
-.wm{display:inline-flex;flex-direction:column;align-items:stretch;margin:6px auto 22px}
-.wm .w1{font-size:54px;line-height:.95;font-weight:900;font-style:italic;letter-spacing:-2.5px;color:var(--ink)}
-.wm .w2{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:3px}
-.wm .w2 i{display:block;width:84px;height:14px;background:linear-gradient(var(--t),var(--t)) 0 0/100% 4px no-repeat,linear-gradient(var(--t),var(--t)) 14px 9px/76% 4px no-repeat}
-.wm .w2 b{background:linear-gradient(135deg,var(--t),var(--tD));color:#fff;font-style:italic;font-weight:900;font-size:32px;letter-spacing:-.5px;padding:0 18px 0 14px;border-radius:14px 16px 16px 16px;line-height:1.25;box-shadow:0 8px 20px #14b8a655}
-.wm small{display:block;text-align:center;margin-top:9px;font-size:10px;letter-spacing:3px;font-weight:700;color:var(--m)}
-.feat span{background:var(--tL);color:var(--tD)}
-.box{background:#fff;box-shadow:0 -12px 40px #06152b14}
-/* mapa y barras */
-.mark{background:linear-gradient(135deg,var(--t),var(--tD));color:#fff}
-.chipbar{border:2px solid var(--tL);box-shadow:0 6px 20px #0002}
-.sheet{border:0;border-top:4px solid var(--t);background:#fff}.grab{background:#fff}.grab::after{background:#cfe3e0}
-button.chip{border-color:var(--ln)}
-button.chip.on{border-color:var(--t);background:var(--tL);box-shadow:0 4px 14px #14b8a630}
-.search:focus-within{border-color:var(--t);box-shadow:0 0 0 3px #14b8a622}
-.dot.a{border-color:var(--t)}
-.tl{color:var(--tD)!important}.qbox{background:var(--tL);border:1px solid #b5ebe4}
-.pill.on{background:var(--tL);color:var(--tD)}
-.bdg{background:var(--t);color:#fff}.bdg.w{background:#ffd9a0;color:#6b4300}
-.stat{color:var(--tD)}.lk{color:var(--tD)}
-.card{border:1px solid var(--ln);box-shadow:0 6px 20px #06152b0f}
-#dReq .card{border-left:5px solid var(--t)}
-/* motorizado */
-.stp{border:2px solid var(--tL);box-shadow:0 6px 20px #0003}
-.sd.on{background:var(--t);box-shadow:0 0 0 4px #14b8a633}
-#onb{background:linear-gradient(135deg,var(--t),var(--tD));box-shadow:0 10px 28px #14b8a666}
-#onb.off{background:linear-gradient(135deg,#e8396f,#b8154a);box-shadow:0 10px 28px #e0245e55}
-.float{border-top:4px solid var(--t)}
-.nav{border:0;box-shadow:0 -6px 30px #06152b1f}
-button.nv{color:#7b8791}button.nv.on{color:var(--tD)}
-button.nv.on::after{content:"";position:absolute;top:-11px;width:30px;height:4px;border-radius:4px;background:var(--t)}
-.page{background:#fff}
-.ghd{background:linear-gradient(160deg,var(--t),var(--tD))}
-.gt{font-size:46px;letter-spacing:-1px}
-.seg{background:#e6f3f1}.seg button.on{background:#fff;color:var(--tD);box-shadow:0 2px 8px #0001}
-button.mi span{color:var(--tD)}
-#admin .item{border-color:var(--ln)}
-@media(prefers-reduced-motion:no-preference){.sd.on{animation:pu 1.8s infinite}@keyframes pu{50%{box-shadow:0 0 0 7px #14b8a614}}}
-</style>
-<style id="skin2">
-.hero2{position:fixed;inset:0;z-index:5;background:linear-gradient(160deg,#1ccdb9,#0c8f84);overflow:hidden;display:flex;justify-content:center;padding-top:calc(118px + env(safe-area-inset-top,0px));text-align:center;color:#fff}
-.hero2::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,transparent 0 30px,#ffffff14 30px 36px)}
-.hero2::after{content:"";position:absolute;right:-80px;top:-60px;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,#ffffff40,transparent 70%)}
-.h2in{position:relative;z-index:1;padding:0 18px}
-.hero2 .wm{margin:0 auto 14px}.hero2 .wm .w1{color:#fff;font-size:46px}
-.hero2 .wm .w2 b{background:#fff;color:var(--tD);box-shadow:0 8px 20px #0003;font-size:28px}
-.hero2 .wm .w2 i{background:linear-gradient(#fff,#fff) 0 0/100% 4px no-repeat,linear-gradient(#fff,#fff) 14px 9px/76% 4px no-repeat}
-.hero2 .wm small{color:#ffffffd0}
-.hero2 h2{font-size:24px;font-weight:900;letter-spacing:-.4px;margin:6px 0 12px}
-.hc{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.hc span{background:#ffffff26;border:1px solid #ffffff40;padding:7px 12px;border-radius:20px;font-weight:700;font-size:13px}
-.ride{font-size:34px;margin-top:16px}
-@media(prefers-reduced-motion:no-preference){.ride{animation:rd 3.2s ease-in-out infinite alternate}@keyframes rd{from{transform:translateX(-70px)}to{transform:translateX(70px)}}}
-.pickbar{position:fixed;left:0;right:0;bottom:0;z-index:700;background:#fff;border-radius:26px 26px 0 0;border-top:4px solid var(--t);padding:16px 18px calc(16px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 34px #0003;display:flex;flex-direction:column;gap:4px}
-.pickbar b{font-size:18px}.pickbar .acts{display:flex;gap:10px;margin-top:10px}.pickbar .acts button:first-child{flex:1}
-</style>
-<style>.stepsb{display:flex;gap:6px;margin:8px 0}.stepsb span{flex:1;text-align:center;padding:8px 4px;border-radius:12px;background:var(--p2);color:var(--m);font-size:12px;font-weight:800}.stepsb span.on{background:var(--t);color:#fff}</style>
-<style>
-body:not(.dlv) .dl-only{display:none!important}body.dlv .tx-only{display:none!important}
-.kinds{display:flex;gap:8px;margin-top:6px}.kd{flex:1;background:var(--p2);color:var(--ink);box-shadow:none;padding:11px 6px;font-size:13px}.kd.on{background:var(--tL);color:var(--tD);outline:2px solid var(--t)}
-.dlv{background:var(--tL);border-radius:14px;padding:10px 12px;margin:8px 0;font-size:14px}
-.payg{display:flex;gap:8px}.pay{flex:1;background:var(--p2);color:var(--ink);box-shadow:none;padding:12px 4px;font-size:13px}.pay b{display:block;font-size:22px}.pay.on{background:var(--tL);color:var(--tD);outline:2px solid var(--t)}.pay:disabled{opacity:.75}
-.pmc{background:var(--tL);border:1px solid #b5ebe4;border-radius:18px;padding:14px;margin-top:10px}
-.rq{position:fixed;inset:0;z-index:3000;background:rgba(2,6,42,.84);display:flex;align-items:center;justify-content:center;padding:18px;animation:lbin .15s}
-.rqc{background:#fff;border-radius:28px;padding:22px 20px;width:100%;max-width:420px;border-top:6px solid var(--t);display:flex;flex-direction:column;gap:10px;animation:rqp 1s infinite}
-.rqh{font-size:20px;font-weight:900;color:var(--tD)}.rqp{font-size:48px;font-weight:900;letter-spacing:-1px;line-height:1}
-@keyframes rqp{50%{box-shadow:0 0 0 12px #14b8a655}}
-</style>
-<style>.toast{position:fixed;top:calc(64px + env(safe-area-inset-top,0px));left:12px;right:12px;z-index:3500;background:var(--ink);color:#fff;border-radius:18px;border-left:6px solid var(--t);padding:14px 16px;font-weight:800;box-shadow:0 10px 30px #0006;animation:lbin .2s}</style>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800;900&display=swap">
-<style id="uber">
-:root{--ink:#000;--bg:#fff;--p2:#f3f3f3;--ln:#e8e8e8;--m:#555;--t:#10b8b0;--tD:#08807a;--tL:#e3f7f6}
-body{font-family:Figtree,system-ui,sans-serif}
-button,.btn,#onb{background:#000;color:#fff;box-shadow:none}
-button.s,.btn.s,.btn.w{background:var(--p2);color:#000}
-button.d{background:#fde8ef;color:var(--pk)}
-#onb.off{background:var(--pk);box-shadow:none}
-button.nv,button.mi,.sugs button,.seg button{background:none;color:#000}
-button.nv.on{color:#000}button.nv.on::after{background:#000}
-.seg button.on{background:#fff}.seg{background:var(--p2)}
-button.chip{background:var(--p2);color:#000;border-color:transparent;border-radius:14px}
-button.chip.on{background:var(--tL);border-color:var(--t);box-shadow:none}
-.out2{background:#fff;color:#000;border-color:#000}
-input,select,.search{background:var(--p2);border-color:var(--p2);border-radius:12px}
-.search input{background:transparent;box-shadow:none}
-.sheet,.float{border-top:0}
-.hero2{background:#fff;color:#000}.hero2::before,.hero2::after,.hero::before,.hero::after{display:none}
-.hero2 .wm .w1{color:#000}
-.hero2 .wm .w2 b{background:var(--t);color:#fff;box-shadow:none}
-.hero2 .wm .w2 i{background:linear-gradient(var(--t),var(--t)) 0 0/100% 4px no-repeat,linear-gradient(var(--t),var(--t)) 14px 9px/76% 4px no-repeat}
-.hero2 .wm small{color:#000}
-.hc span{background:var(--p2);border-color:var(--p2)}
-.pickbar{border-top:1px solid var(--ln)}
-.ghd{background:#000}
-.card{border-color:var(--ln);border-radius:14px;box-shadow:none}
-</style>
-</head><body>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+  <title>Impulso Rides</title>
+  <meta name="description" content="Moto taxi y delivery en Valencia y Tocuyito, Carabobo.">
+  <meta name="theme-color" content="#000000">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Impulso">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-black-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-black-192.png">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #000;
+      --card: #121212;
+      --card2: #1c1c1c;
+      --border: #2a2a2a;
+      --text: #fff;
+      --muted: #a0a0a0;
+      --green: #06c167;
+      --red: #e11900;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, system-ui, -apple-system, sans-serif;
+      font-size: 16px;
+      line-height: 1.4;
+      min-height: 100dvh;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, select, textarea { font-family: inherit; }
+    .screen { display: none; min-height: 100dvh; }
+    .screen.on { display: flex; flex-direction: column; }
 
-<section id="auth">
- <div class="hero"><div class="wm"><span class="w1">IMPULSO</span><span class="w2"><i></i><b>RIDES</b></span><small>MOVILIDAD PRIVADA &amp; DELIVERY</small></div><h1>Muévete con <em>Impulso</em></h1><p>Moto-taxi y delivery en tu ciudad, en minutos.</p>
-  <div class="feat"><span>🏍️ Moto-taxi</span><span>📦 Delivery</span><span>⚡ Rápido</span></div></div>
- <div class="box">
-  <h2>Bienvenido</h2>
-  <label for="email">Correo electrónico</label><input id="email" type="email" autocomplete="email" placeholder="tu@correo.com">
-  <label for="password">Contraseña</label><input id="password" type="password" autocomplete="current-password" placeholder="Mínimo 8 caracteres">
-  <div class="acts"><button id="login">Iniciar sesión</button><button id="showSU" class="s">Crear cuenta</button></div>
-  <div id="suBox" class="hidden">
-   <h2 style="margin-top:24px">Crear cuenta</h2>
-   <label for="fn">Nombre y apellido</label><input id="fn" autocomplete="name">
-   <label for="ph">Teléfono / WhatsApp</label><input id="ph" type="tel" autocomplete="tel" placeholder="0412...">
-   <label for="role">Tipo de cuenta</label><select id="role"><option value="client">Cliente</option><option value="driver">Motorizado</option></select>
-   <div id="motoF" class="hidden"><label for="moto">Marca y modelo de tu moto</label><input id="moto" placeholder="Ej. Empire Keeway 150"></div>
-   <label for="city">Ciudad</label><select id="city"></select>
-   <div class="acts"><button id="signup">Registrarme</button><button id="hideSU" class="s">Cancelar</button></div>
+    #welcome {
+      justify-content: space-between;
+      padding: 48px 24px 32px;
+      background: #000;
+    }
+    #welcome .logo-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+    }
+    #welcome .logo-wrap img {
+      width: 220px;
+      max-width: 70%;
+      margin-bottom: 28px;
+    }
+    #welcome h1 {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      margin-bottom: 8px;
+    }
+    #welcome p { color: var(--muted); font-size: 15px; }
+    .role-btns {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      width: 100%;
+      max-width: 400px;
+      margin: 0 auto;
+    }
+    .role-btn {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 18px 20px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      color: #fff;
+      text-align: left;
+      cursor: pointer;
+    }
+    .role-btn:active { background: var(--card2); }
+    .role-btn .icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: #222;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+    .role-btn b { display: block; font-size: 17px; font-weight: 700; }
+    .role-btn span { font-size: 13px; color: var(--muted); }
+
+    #login-cliente, #login-moto {
+      padding: 24px;
+      justify-content: center;
+    }
+    .login-card {
+      width: 100%;
+      max-width: 400px;
+      margin: 0 auto;
+    }
+    .login-card .back {
+      background: none;
+      border: 0;
+      color: var(--muted);
+      font-size: 15px;
+      margin-bottom: 24px;
+      cursor: pointer;
+    }
+    .login-card h1 {
+      font-size: 26px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+    .login-card .sub {
+      color: var(--muted);
+      margin-bottom: 28px;
+      font-size: 15px;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+      margin-top: 16px;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 16px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: #fff;
+      font-size: 16px;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: #555; }
+    .btn-primary {
+      width: 100%;
+      padding: 16px;
+      background: #fff;
+      color: #000;
+      border: 0;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 28px;
+    }
+    .btn-primary:active { opacity: 0.85; }
+    .error {
+      color: var(--red);
+      font-size: 13px;
+      margin-top: 10px;
+      min-height: 18px;
+    }
+
+    #client-app, #driver-app {
+      padding-bottom: calc(70px + env(safe-area-inset-bottom));
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 20px;
+      padding-top: calc(14px + env(safe-area-inset-top));
+    }
+    .topbar .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--card2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 15px;
+      border: 1px solid var(--border);
+    }
+    .topbar .greeting { font-size: 15px; color: var(--muted); }
+    .topbar .greeting b { color: #fff; font-weight: 600; }
+    .content {
+      flex: 1;
+      padding: 0 20px 20px;
+      overflow-y: auto;
+    }
+
+    .where-box {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 6px;
+      margin-bottom: 20px;
+      border: 1px solid var(--border);
+    }
+    .where-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+    .where-row:active { background: var(--card2); }
+    .where-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .where-dot.from { background: #fff; }
+    .where-dot.to { background: var(--green); }
+    .where-row .label { flex: 1; font-size: 15px; color: var(--muted); }
+    .where-row .label.filled { color: #fff; font-weight: 500; }
+    .where-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 0 12px 0 34px;
+    }
+
+    .section-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin: 8px 0 14px;
+    }
+    .services {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .service-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 14px;
+      text-align: center;
+      cursor: pointer;
+    }
+    .service-card.active {
+      border-color: #fff;
+      background: var(--card2);
+    }
+    .service-card .emoji { font-size: 32px; margin-bottom: 8px; }
+    .service-card b { display: block; font-size: 14px; font-weight: 700; }
+    .service-card span { font-size: 12px; color: var(--muted); }
+
+    .form-section { margin-bottom: 16px; }
+    .price-box {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 18px;
+      text-align: center;
+      margin: 20px 0;
+      border: 1px solid var(--border);
+    }
+    .price-box .amount {
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -1px;
+    }
+    .price-box .hint {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      display: flex;
+      background: #000;
+      border-top: 1px solid var(--border);
+      padding-bottom: env(safe-area-inset-bottom);
+      z-index: 50;
+    }
+    .bottom-nav button {
+      flex: 1;
+      background: none;
+      border: 0;
+      color: var(--muted);
+      padding: 12px 0 10px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .bottom-nav button.on { color: #fff; }
+    .bottom-nav button .nav-icon { font-size: 20px; }
+
+    .driver-header {
+      padding: 20px;
+      padding-top: calc(20px + env(safe-area-inset-top));
+    }
+    .driver-header h1 {
+      font-size: 24px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+    .driver-header p { color: var(--muted); font-size: 14px; }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-top: 12px;
+    }
+    .status-pill .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+    textarea { min-height: 140px; resize: vertical; }
+    .history-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 10px;
+      font-size: 13px;
+      white-space: pre-line;
+      color: var(--muted);
+    }
+
+    #toast {
+      position: fixed;
+      top: calc(16px + env(safe-area-inset-top));
+      left: 16px;
+      right: 16px;
+      max-width: 400px;
+      margin: auto;
+      background: #fff;
+      color: #000;
+      font-weight: 600;
+      font-size: 14px;
+      padding: 14px 18px;
+      border-radius: 12px;
+      z-index: 100;
+      display: none;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+    }
+
+    .account-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .btn-outline {
+      width: 100%;
+      padding: 14px;
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 20px;
+    }
+    .btn-danger {
+      width: 100%;
+      padding: 14px;
+      background: transparent;
+      border: 1px solid var(--red);
+      border-radius: 12px;
+      color: var(--red);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 12px;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <div id="toast"></div>
+
+  <!-- WELCOME -->
+  <div id="welcome" class="screen on">
+    <div class="logo-wrap">
+      <img src="assets/logo-header-black.png" alt="Impulso Rides" onerror="this.src='assets/logo.png'">
+      <h1>Impulso Rides</h1>
+      <p>Movilidad privada y delivery<br>Valencia · Tocuyito · Carabobo</p>
+    </div>
+    <div class="role-btns">
+      <button class="role-btn" id="btn-cliente">
+        <div class="icon">👤</div>
+        <div>
+          <b>Soy Cliente</b>
+          <span>Pedir moto taxi o delivery</span>
+        </div>
+      </button>
+      <button class="role-btn" id="btn-motorizado">
+        <div class="icon">🏍️</div>
+        <div>
+          <b>Soy Motorizado</b>
+          <span>Aceptar y gestionar pedidos</span>
+        </div>
+      </button>
+    </div>
   </div>
-  <div id="amsg" class="hint" role="status"></div>
- </div>
-</section>
 
-<section id="home" class="hidden">
- <div id="map"></div>
- <div id="cHero" class="hero2"><div class="h2in"><div class="wm"><span class="w1">IMPULSO</span><span class="w2"><i></i><b>RIDES</b></span><small>MOVILIDAD PRIVADA &amp; DELIVERY</small></div><h2>Tu viaje, nuestra prioridad</h2><div class="hc"><span>🏍️ Moto-taxi</span><span>📦 Delivery</span><span>⚡ Rápido</span></div><div class="ride">🏍️💨</div></div></div>
- <div id="pickBar" class="pickbar hidden"><b>Pon el pin rojo en la puerta exacta</b><span id="pkHint" class="m">Toca el mapa o arrastra el pin. Acerca con dos dedos.</span><div class="acts"><button id="pkOk" type="button">✓ Listo, es aquí</button><button id="pkX" class="s" type="button">Volver</button></div></div>
- <div class="top" id="topC"><div class="chipbar"><div class="mark" id="cMark" onclick="pickPhoto()">IR</div><b id="who"></b><button class="s sm" onclick="pickPhoto()" aria-label="Cambiar foto">📷</button></div><button class="s out">Salir</button></div>
-
- <div class="sheet hidden" id="cBox"><div class="grab"></div>
-  <div id="cForm">
-   <h2>¿A dónde vas?</h2>
-   <div class="chips"><button class="chip on" data-s="moto_taxi"><b>🏍️</b>Moto-taxi<small>Viaje rápido</small></button><button class="chip" data-s="delivery"><b>📦</b>Delivery<small>Envía o recibe</small></button></div>
-   <div class="dl-only" id="dlTop" style="margin-top:12px"><div class="m"><b>Tipo de envío</b></div><div class="kinds"><button type="button" class="kd on" data-k="Encomienda">📦 Encomienda</button><button type="button" class="kd" data-k="Documento">📄 Documento</button><button type="button" class="kd" data-k="Objeto">🎁 Objeto</button></div><div class="search" style="margin-top:8px"><span>📝</span><input id="dwhat" maxlength="100" placeholder="¿Qué se va a buscar? Ej: sobre con documentos"></div><div class="kinds"><button type="button" class="kd on" data-p="here">📍 Recoger donde estoy</button><button type="button" class="kd" data-p="other">🏪 Recoger en otro lugar</button></div><div class="search hidden" id="dpickW" style="margin-top:8px"><span>🏪</span><input id="dpick" maxlength="120" placeholder="¿Dónde se busca? Dirección y referencia"></div></div>
-   <div class="rt" style="margin-top:14px"><i class="dot a"></i><span id="orig" class="m">Buscando tu ubicación...</span><button id="loc" class="s sm">Actualizar</button></div>
-   <div class="search"><span>📍</span><input id="dest" placeholder="Escribe a dónde vas" aria-label="Destino" enterkeyhint="search"></div>
-   <div id="sugs" class="sugs hidden"></div>
-   
-   <button id="cfm" class="hidden" style="width:100%;margin-top:10px" type="button">✓ Confirmar destino</button>
-   <div class="search" style="margin-top:8px"><span>🏠</span><input id="ref" maxlength="80" placeholder="Referencia: casa azul, portón negro..." aria-label="Referencia del lugar"></div>
-   <div class="dl-only" id="dlRcv"><div class="search" style="margin-top:8px"><span>👤</span><input id="dname" maxlength="60" placeholder="¿A quién se entrega? Nombre"></div><div class="search" style="margin-top:8px"><span>📞</span><input id="dtel" type="tel" maxlength="20" placeholder="Teléfono de quien recibe"></div></div>
-   <div id="qinfo" class="qbox hidden"><div class="kv"><span>Distancia</span><b id="qkm"></b></div><div class="kv"><span>Precio estimado</span><b id="qsug" class="tl"></b></div></div>
-      <div class="offer hidden"><button class="s" id="pm" aria-label="Bajar precio">−</button><div class="search"><span>💵</span><input id="price" type="number" min="0.01" step="0.01" placeholder="Tu precio (USD)" aria-label="Tu precio en dólares"></div><button class="s" id="pp" aria-label="Subir precio">+</button></div>
-   <div class="search tx-only" style="margin-top:8px"><span>📌</span><input id="oref" maxlength="80" placeholder="¿Dónde te recojo? Ej: frente a la panadería" aria-label="Referencia de recogida"></div>
-   <div class="m" style="margin-top:8px">El motorizado te dirá el precio. Si no te sirve, podrás proponer el tuyo.</div>
-   <button id="go" style="width:100%;margin-top:14px;font-size:16px;padding:17px">Solicitar viaje</button>
-   <div id="cmsg" class="hint" role="status"></div>
-   <h3>Tus últimos viajes</h3><div id="hist"></div>
+  <!-- LOGIN CLIENTE -->
+  <div id="login-cliente" class="screen">
+    <div class="login-card">
+      <button class="back" id="back-cliente">← Volver</button>
+      <h1>Iniciar sesión</h1>
+      <p class="sub">Ingresa tus datos para pedir servicios</p>
+      <label>Tu nombre</label>
+      <input id="cli-nom" placeholder="Nombre completo" autocomplete="name">
+      <label>Tu teléfono</label>
+      <input id="cli-tel" type="tel" placeholder="04xx-0000000" inputmode="tel">
+      <p class="error" id="cli-err"></p>
+      <button class="btn-primary" id="cli-entrar">Continuar</button>
+    </div>
   </div>
-  <div id="cTrip" class="hidden"></div>
-  <p class="at">Mapa © OpenStreetMap</p>
- </div>
 
- <div id="dBox" class="hidden">
-  <div class="dtop" id="dTop"><div id="dstate" class="stp"></div><div id="dStats" class="stp hidden" style="margin-top:8px;font-size:14px;font-weight:800"></div>
-   <div id="pend" class="note hidden">Tu solicitud está pendiente. El administrador debe aprobarte antes de que puedas conectarte.</div>
-   <div id="dmsg" class="hint" role="status"></div></div>
-  <div id="cta" class="cta"><button id="onb">Conectarse</button></div>
-  <div id="dTrip" class="float hidden"></div>
-  <div id="pg_gan" class="page g hidden"><div class="ghd"><div id="gDate"></div><div class="gt" id="gTot">$0.00</div><div class="gl">Ganancias del mes</div></div>
-   <div class="gb"><div id="gSum" class="card"></div><h3 class="sec">Movimientos</h3><div id="gList"></div></div></div>
-  <div id="pg_viajes" class="page hidden"><h2 class="pt">Viajes</h2>
-   <div class="seg"><button id="sgD" class="on" onclick="setVt('disp')">Disponibles</button><button id="sgM" onclick="setVt('mine')">Mis viajes</button></div>
-   <div id="dReq"></div><div id="dHist" class="hidden"></div></div>
-  <div id="pg_menu" class="page hidden"><div class="card" id="mProf"></div><div class="card" id="mMoto"></div>
-   <h3 class="sec">Mi actividad</h3>
-   <button class="mi" onclick="setTab('gan')">Ganancias<span>›</span></button>
-   <button class="mi" onclick="setTab('viajes');setVt('mine')">Historial de viajes<span>›</span></button>
-   <h3 class="sec">Mi cuenta</h3><button class="s out" style="width:100%">Cerrar sesión</button></div>
-  <nav class="nav">
-   <button class="nv on" data-t="inicio"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg>Inicio</button>
-   <button class="nv" data-t="gan"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M16 13h3M6 6V5a2 2 0 0 1 2-2h8"/></svg>Ganancias</button>
-   <button class="nv" data-t="viajes"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/></svg>Viajes<i class="vd hidden" id="vdot"></i></button>
-   <button class="nv" data-t="menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menú</button>
-  </nav>
- </div>
-</section>
+  <!-- LOGIN MOTORIZADO -->
+  <div id="login-moto" class="screen">
+    <div class="login-card">
+      <button class="back" id="back-moto">← Volver</button>
+      <h1>Panel Motorizado</h1>
+      <p class="sub">Ingresa el PIN para acceder</p>
+      <label>PIN de acceso</label>
+      <input id="moto-pin" type="password" placeholder="••••••" inputmode="text">
+      <p class="error" id="moto-err"></p>
+      <button class="btn-primary" id="moto-entrar">Entrar</button>
+    </div>
+  </div>
 
-<input type="file" id="avIn" accept="image/*" class="hidden">
+  <!-- CLIENT APP -->
+  <div id="client-app" class="screen">
+    <div id="c-home" style="display:flex;flex-direction:column;flex:1;">
+      <div class="topbar">
+        <div class="greeting">Hola, <b id="cli-name">Usuario</b></div>
+        <div class="avatar" id="cli-avatar">U</div>
+      </div>
+      <div class="content">
+        <div class="where-box" id="open-order">
+          <div class="where-row">
+            <div class="where-dot from"></div>
+            <div class="label" id="preview-from">¿Desde dónde sales?</div>
+          </div>
+          <div class="where-divider"></div>
+          <div class="where-row">
+            <div class="where-dot to"></div>
+            <div class="label" id="preview-to">¿A dónde vas?</div>
+          </div>
+        </div>
+        <div class="section-title">¿Qué necesitas?</div>
+        <div class="services">
+          <div class="service-card active" data-tipo="Moto Taxi">
+            <div class="emoji">🏍️</div>
+            <b>Moto Taxi</b>
+            <span>Viaja rápido</span>
+          </div>
+          <div class="service-card" data-tipo="Delivery de Encomiendas">
+            <div class="emoji">📦</div>
+            <b>Delivery</b>
+            <span>Envía paquetes</span>
+          </div>
+        </div>
+        <p style="color:var(--muted);font-size:13px;text-align:center;">Toca la barra de arriba para armar tu pedido</p>
+      </div>
+    </div>
 
-<section id="admin" class="hidden">
- <div class="ah"><div class="chipbar"><div class="mark">IR</div><b>Administración</b></div><button class="s out">Salir</button></div>
- <h3>Motorizados</h3><div id="aDr">Cargando...</div>
- <h3>Servicios recientes</h3><div id="aTr">Cargando...</div>
-</section>
+    <div id="c-order" style="display:none;flex-direction:column;flex:1;">
+      <div class="topbar">
+        <button id="back-order" style="background:none;border:0;color:#fff;font-size:15px;cursor:pointer;">← Volver</button>
+        <div style="font-weight:700;" id="order-title">Moto Taxi</div>
+        <div style="width:40px;"></div>
+      </div>
+      <div class="content">
+        <div class="form-section">
+          <label>Salida</label>
+          <select id="de"></select>
+          <input id="deo" hidden placeholder="Escribe la salida">
+        </div>
+        <div class="form-section">
+          <label>Destino</label>
+          <select id="a"></select>
+          <input id="ao" hidden placeholder="Escribe el destino">
+        </div>
+        <div id="del-fields" hidden>
+          <div class="form-section">
+            <label>¿Qué envías?</label>
+            <input id="que" placeholder="Ej: documentos, comida...">
+          </div>
+          <div class="form-section">
+            <label>Quién recibe</label>
+            <input id="rec" placeholder="Nombre de quien recibe">
+          </div>
+          <div class="form-section">
+            <label>Teléfono de quien recibe</label>
+            <input id="rtel" type="tel" placeholder="04xx-0000000">
+          </div>
+          <div class="form-section">
+            <label>Quién paga</label>
+            <select id="paga">
+              <option>Quien envía</option>
+              <option>Quien recibe</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-section">
+          <label>Punto de referencia o detalle</label>
+          <input id="ref" placeholder="Ej: frente a la panadería">
+        </div>
+        <div class="price-box">
+          <div class="amount" id="precio">—</div>
+          <div class="hint">Precio estimado</div>
+        </div>
+        <p class="error" id="order-err"></p>
+        <button class="btn-primary" id="btn-wa">Confirmar y enviar por WhatsApp</button>
+      </div>
+    </div>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
-const db=window.supabase.createClient("https://yuhznjkgzjwkshkyrugs.supabase.co","sb_publishable_cX3RiRMqMbUfcJqK6rafSw_KDnGFZFv");
-const $=id=>document.getElementById(id);
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const money=v=>'$'+Number(v||0).toFixed(2);
-const show=(id,on=true)=>$(id).classList.toggle('hidden',!on);
-const say=(id,t,err)=>{const e=$(id);e.textContent=t;e.className='hint'+(err?' err':'')};
-const ST={requested:'Buscando motorizado',accepted:'Motorizado en camino',in_progress:'En viaje',completed:'Completado',cancelled:'Cancelado'};
-const LIVE=['requested','accepted','in_progress'];
-const tel=p=>String(p||'').replace(/[^\d+]/g,'');
-const wa=p=>{let d=String(p||'').replace(/\D/g,'');if(d.startsWith('0'))d='58'+d.slice(1);return d};
-const dist=(a,b,c,d)=>{const r=x=>x*Math.PI/180,h=Math.sin(r(c-a)/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(r(d-b)/2)**2;return 12742*Math.asin(Math.sqrt(h))};
-let user,profile,driver,map,layer,me=null,dest=null,svc='moto_taxi',tick=0,sig='';
-let seenReq=null,AC=null;
-const KM_POR_USD=2.89,MIN_PRECIO=0.5;
-const sugg=km=>Math.max(MIN_PRECIO,Math.round(km/KM_POR_USD*100)/100);
-let sug=0;
+    <div id="c-account" style="display:none;flex-direction:column;flex:1;">
+      <div class="topbar">
+        <div style="font-weight:700;font-size:20px;">Cuenta</div>
+      </div>
+      <div class="content">
+        <div style="text-align:center;margin:20px 0 28px;">
+          <div class="avatar" style="width:64px;height:64px;font-size:22px;margin:0 auto 12px;" id="acc-avatar">U</div>
+          <div style="font-weight:700;font-size:18px;" id="acc-name">Usuario</div>
+          <div style="color:var(--muted);font-size:14px;" id="acc-tel"></div>
+        </div>
+        <div class="account-row">
+          <span>WhatsApp de Impulso</span>
+          <span style="color:var(--muted);">0412-259-8245</span>
+        </div>
+        <div class="account-row">
+          <span>Zona de servicio</span>
+          <span style="color:var(--muted);">Valencia · Tocuyito</span>
+        </div>
+        <div class="account-row">
+          <span>Fundador</span>
+          <span style="color:var(--muted);">Pedro Juarez</span>
+        </div>
+        <button class="btn-danger" id="cli-logout">Cerrar sesión</button>
+      </div>
+    </div>
 
-/* ---------- Acceso ---------- */
-async function loadCities(){
- const{data,error}=await db.from('cities').select('id,name').order('name');
- if(error){$('city').innerHTML='<option value="">No se pudieron cargar</option>';say('amsg','Ciudades: '+error.message,1);return}
- if(!data||!data.length){$('city').innerHTML='<option value="">Sin ciudades registradas</option>';say('amsg','No hay ciudades en la base de datos todavía.',1);return}
- $('city').innerHTML=data.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');
-}
-$('showSU').onclick=()=>{show('suBox');loadCities()};$('hideSU').onclick=()=>show('suBox',false);
-$('role').onchange=()=>show('motoF',$('role').value==='driver');
-$('login').onclick=async()=>{
- say('amsg','Ingresando...');
- const{data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
- if(error){say('amsg',error.message,1);return}
- await enterApp(data.user);
-};
-$('signup').onclick=async()=>{
- const email=$('email').value.trim(),password=$('password').value,full_name=$('fn').value.trim(),phone=$('ph').value.trim(),role=$('role').value,city_id=$('city').value;
- if(!email||password.length<8||!full_name||!phone||!city_id){say('amsg','Completa todos los campos. La contraseña debe tener al menos 8 caracteres.',1);return}
- if(role==='driver'&&!$('moto').value.trim()){say('amsg','Indica la marca y modelo de tu moto.',1);return}
- say('amsg','Creando tu cuenta...');
- const{data,error}=await db.auth.signUp({email,password,options:{data:{full_name,phone,role,city_id}}});
- if(error){say('amsg',error.message,1);return}
- if(!data.user){say('amsg','No se recibió confirmación del registro.',1);return}
- if(role==='driver'){
-  const{error:de}=await db.from('drivers').insert({id:data.user.id,moto_model:$('moto').value.trim(),status:'pending',online:false,busy:false});
-  if(de){say('amsg','La cuenta se creó, pero no se pudo registrar la moto: '+de.message,1);return}
- }
- if(data.session){say('amsg','Cuenta creada. Entrando...');await enterApp(data.user)}
- else say('amsg','Cuenta creada. Si Supabase pide confirmar el correo, revisa tu bandeja y luego inicia sesión.');
-};
-document.querySelectorAll('.out').forEach(b=>b.onclick=async()=>{await db.auth.signOut();location.reload()});
-/* ---------- Actualización instantánea (Supabase Realtime) ---------- */
-let rtOK=false,rtT=null,rtCh=null,rtFn=null,drvCh=null,drvId=null;
-const kick=()=>{clearTimeout(rtT);rtT=setTimeout(()=>rtFn&&rtFn(),300)};
-function startRT(fn,specs){
- rtFn=fn;
- try{
-  rtCh=db.channel('rt-'+user.id);
-  specs.forEach(sp=>rtCh.on('postgres_changes',sp,kick));
-  rtCh.subscribe(st=>{rtOK=(st==='SUBSCRIBED');if(rtOK)kick()});
- }catch(e){rtOK=false}
-}
-/* respaldo: si Realtime funciona consulta cada 32 s; si no, cada 8 s como antes */
-function poll(fn){let n=0;setInterval(()=>{if(rtOK&&++n%4)return;fn()},8000)}
-function watchDriver(id){
- if(id===drvId)return;drvId=id;
- if(drvCh){db.removeChannel(drvCh);drvCh=null}
- if(id)try{drvCh=db.channel('drv-'+id).on('postgres_changes',{event:'UPDATE',schema:'public',table:'drivers',filter:'id=eq.'+id},kick).subscribe()}catch(e){}
-}
-addEventListener('visibilitychange',()=>{if(!document.hidden)kick()});
-addEventListener('online',kick);
+    <nav class="bottom-nav" id="cli-nav">
+      <button class="on" data-tab="c-home"><span class="nav-icon">🏠</span>Inicio</button>
+      <button data-tab="c-order"><span class="nav-icon">📍</span>Pedir</button>
+      <button data-tab="c-account"><span class="nav-icon">👤</span>Cuenta</button>
+    </nav>
+  </div>
 
-async function enterApp(u){
- user=u;
- const{data:p,error}=await db.from('profiles').select('*').eq('id',u.id).single();
- if(error||!p){await db.auth.signOut();say('amsg','No se pudo cargar tu perfil. '+(error?.message||''),1);return}
- if(!p.is_active){await db.auth.signOut();say('amsg','Tu cuenta está desactivada.',1);return}
- profile=p;show('auth',false);
- if(p.role==='admin'){show('admin');loadAdmin();setInterval(loadAdmin,15000);return}
- show('home');initMap();
- $('who').textContent=p.full_name;paintMark();
- show('cBox',p.role==='client');show('topC',p.role==='client');show('dBox',p.role==='driver');
- if(p.role==='client'){locate();await loadClient();poll(loadClient);startRT(loadClient,[{event:'*',schema:'public',table:'trips',filter:'client_id=eq.'+user.id},{event:'*',schema:'public',table:'trip_offers'}])}
- else{await loadDriver();setTab('inicio');poll(loadDriver);setInterval(()=>{if(driver&&driver.status==='approved'&&driver.online)pushLoc()},15000);if(driver&&driver.status==='approved'&&driver.online)pushLoc();startRT(loadDriver,[{event:'*',schema:'public',table:'trips'},{event:'*',schema:'public',table:'trip_offers'}])}
-}
+  <!-- DRIVER APP -->
+  <div id="driver-app" class="screen">
+    <div class="driver-header">
+      <h1>Panel Motorizado</h1>
+      <p>Pedro Juarez · Impulso Rides</p>
+      <div class="status-pill"><span class="dot"></span> En línea</div>
+    </div>
+    <div class="content">
+      <label style="margin-top:0;">Pega el pedido que te llegó por WhatsApp</label>
+      <textarea id="ped" placeholder="Pega aquí el mensaje completo del cliente..."></textarea>
+      <button class="btn-primary" id="ac" style="margin-top:16px;">Aceptar pedido</button>
+      <a class="btn-primary" id="av2" href="#" target="_blank" rel="noopener" hidden style="display:block;text-align:center;text-decoration:none;margin-top:12px;background:var(--green);color:#000;">Avisar al cliente por WhatsApp</a>
+      <div class="section-title" style="margin-top:32px;">Pedidos aceptados</div>
+      <div id="hist"></div>
+      <button class="btn-outline" id="driver-logout" style="margin-top:24px;">Cerrar sesión</button>
+    </div>
+  </div>
 
-/* ---------- Mapa ---------- */
-const pin=c=>L.divIcon({className:'',html:`<div class="pin" style="background:${c}"></div>`,iconSize:[20,20],iconAnchor:[10,10]});
-function initMap(){
- map=L.map('map',{zoomControl:false,attributionControl:false}).setView([10.18,-68.0],12);
-  
- if(profile.role==='client')map.on('click',e=>{if(cur)return;setDest(e.latlng.lat,e.latlng.lng,null,true,false)});
-}
-function drawPts(pts,line,nofit){return;
- layer.clearLayers();
- pts=pts.filter(p=>p&&p.lat!=null&&p.lng!=null);
- pts.forEach(p=>{const mk=L.marker([p.lat,p.lng],{icon:pin(p.c),draggable:!!p.drag}).addTo(layer);if(p.drag)mk.on('dragend',()=>{const ll=mk.getLatLng();setDest(ll.lat,ll.lng,null,true,false)})});
- if(line&&pts.length>1)L.polyline(pts.map(p=>[p.lat,p.lng]),{color:'#e0245e',weight:4,dashArray:'6 8'}).addTo(layer);
- if(nofit)return;
- if(pts.length>1)map.fitBounds(pts.map(p=>[p.lat,p.lng]),{paddingTopLeft:[40,90],paddingBottomRight:[40,Math.min(innerHeight*.5,340)],maxZoom:16});
- else if(pts.length)map.setView([pts[0].lat,pts[0].lng],15);
-}
-async function contact(id){
- try{const{data,error}=await db.rpc('get_trip_contact',{p_trip_id:id});return error?null:(data&&data[0])||null}catch(e){return null}
-}
-const avatar=(url,name,sz)=>{const ini=((name||'?').trim()[0]||'?').toUpperCase();return `<div class="av"${sz?` style="width:${sz}px;height:${sz}px;font-size:${Math.round(sz*.42)}px"`:''}>${url?`<img src="${esc(url)}" alt="" data-n="${esc(name||'')}" data-i="${esc(ini)}" onerror="this.parentNode.textContent=this.dataset.i">`:esc(ini)}</div>`};
-const who=(c,label)=>c?`<div class="row"><div class="wr">${avatar(c.avatar_url,c.full_name,46)}<div><div class="m">${label}</div><b>${esc(c.full_name)}</b></div></div><div class="acts"><a class="btn s" href="tel:${tel(c.phone)}">Llamar</a><a class="btn g" target="_blank" rel="noopener" href="https://wa.me/${wa(c.phone)}">WhatsApp</a></div></div>`:'';
-const hasD=t=>t.destination_lat!=null&&t.destination_lng!=null;
-const gdest=t=>hasD(t)?`${t.destination_lat},${t.destination_lng}`:encodeURIComponent(String(t.destination||'').replace(/ · Ref:.*$/,'')+', Carabobo, Venezuela');
-const route0=t=>`<div class="rt"><i class="dot a"></i><span>${esc(t.origin)}</span></div><div class="rt"><i class="dot b"></i><span>${esc(t.destination)}<br><a class="lk" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${gdest(t)}">📍 Ver destino en Google Maps</a></span></div><div class="row"><b class="big">${money(t.price)}</b><span class="pill">Efectivo</span></div>`;
+  <script>
+    const WA_NUMBER = "584122598245";
+    const PIN_MOTORIZADO = "impulso";
+    const zonas = [
+      "Tocuyito (centro o puente)", "La Honda Hipermercado", "La Honda Norte",
+      "Las Babas, Tocuyito", "12 de Octubre, Tocuyito", "Libertador, Tocuyito",
+      "Rómulo, Tocuyito", "Santa Rosa / Guajiros", "Big Low",
+      "Valencia, San Blas", "Naguanagua", "San Diego"
+    ];
+    const toc = zonas.slice(0, 7);
+    const OTRO = "Otro sitio (escribir)";
 
-/* ---------- Cliente ---------- */
-let cur=null;
-document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{svc=b.dataset.s;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===b))});
-$('loc').onclick=locate;
-function locate(){
- if(!navigator.geolocation){say('cmsg','Tu dispositivo no tiene GPS.',1);return}
- $('orig').textContent='Buscando tu ubicación...';
- navigator.geolocation.getCurrentPosition(p=>{
-  me={lat:p.coords.latitude,lng:p.coords.longitude};$('orig').textContent='Mi ubicación actual';say('cmsg','');
-  if(!cur)drawPts([{...me,c:'#14b8a6'},dest&&{...dest,c:'#e0245e'}],!!dest);
- },e=>{$('orig').textContent='Sin ubicación';say('cmsg','No se pudo obtener el GPS: '+e.message,1)},{enableHighAccuracy:true,timeout:15000});
-}
-$('go').onclick=async()=>{
- if(!me){say('cmsg','Activa tu ubicación para continuar.',1);return}
- const price=Number($('price').value)||MIN_PRECIO;
- const typed=$('dest').value.trim(),ref=$('ref').value.trim();
- if(!dest&&!typed){say('cmsg','Escribe a dónde vas.',1);return}
- if(!dest&&!ref){say('cmsg','No encontramos el punto exacto: escribe una referencia clara (calle, casa, color) para el motorizado.',1);return}
- const text=(dest?dest.label:typed)+(ref?' · Ref: '+ref:'');
- let details=null;
- if(svc==='delivery'){
-  const what=$('dwhat').value.trim(),rn=$('dname').value.trim(),rtel=$('dtel').value.trim(),pk=$('dpick').value.trim();
-  if(!what){say('cmsg','Cuéntanos qué se va a buscar.',1);return}
-  if(pmode==='other'&&!pk){say('cmsg','Escribe dónde se busca el paquete.',1);return}
-  if(!rn||!rtel){say('cmsg','Indica el nombre y el teléfono de quien recibe.',1);return}
-  details='Tipo: '+kind+'\nQué se busca: '+what+'\nRecibe: '+rn+' · '+rtel;
- }
- $('go').disabled=true;say('cmsg','Enviando solicitud...');
- let mn=await reverseName(me.lat,me.lng);if(mn==='Punto marcado en el mapa')mn='Ubicación GPS';
- const orf=$('oref').value.trim(),otext=(svc==='delivery'&&pmode==='other')?'📦 Recoger en: '+$('dpick').value.trim():(orf?orf+' · ':'')+mn;
- try{
-  const{error}=await db.from('trips').insert({client_id:user.id,service:svc,origin:otext,destination:text,origin_lat:me.lat,origin_lng:me.lng,destination_lat:dest?dest.lat:null,destination_lng:dest?dest.lng:null,price,status:'requested',payment_method:'cash',...(details?{delivery_details:details}:{})});
-  if(error)throw error;
-  $('dest').value='';$('ref').value='';$('oref').value='';['dwhat','dname','dtel','dpick'].forEach(i=>$(i).value='');$('price').value='';dest=null;destOK=false;show('qinfo',false);show('cfm',false);show('sugs',false);say('cmsg','');sig='';await loadClient();
- }catch(e){say('cmsg',e.message||String(e),1)}
- $('go').disabled=false;
-};
-async function roadKm(a,b){
- try{const r=await fetch(`https://router.project-osrm.org/route/v1/driving/${a.lng},${a.lat};${b.lng},${b.lat}?overview=false`);const j=await r.json();if(j.routes&&j.routes[0])return j.routes[0].distance/1000}catch(e){}
- return dist(a.lat,a.lng,b.lat,b.lng)*1.3;
-}
-async function quote(){
- if(!me||!dest)return;
- const km=await roadKm(me,dest);sug=sugg(km);
- $('qkm').textContent=km.toFixed(1)+' km';$('qsug').textContent=money(sug);show('qinfo');
- $('price').value=sug.toFixed(2);
-}
-const adj=d=>{const v=Number($('price').value)||sug||MIN_PRECIO;$('price').value=Math.max(.1,v+d).toFixed(2)};
-$('pm').onclick=()=>adj(-.1);$('pp').onclick=()=>adj(.1);
-/* ---------- Destino exacto (buscar, elegir, mover el pin y confirmar) ---------- */
-let picking=false;
-function heroSync(){}
-function startPick(){
- picking=true;heroSync();show('cBox',false);show('pickBar',true);$('pkHint').textContent='Toca el mapa o arrastra el pin. Acerca con dos dedos.';
- if(dest)map.setView([dest.lat,dest.lng],17);
- else if(me){map.setView([me.lat,me.lng],16);drawPts([{...me,c:'#14b8a6'}],false,true)}
-}
-function endPick(){picking=false;show('pickBar',false);show('cBox',true);heroSync()}
-$('pkX').onclick=endPick;
-$('pkOk').onclick=()=>{
- if(!dest){$('pkHint').textContent='Primero toca el mapa para poner el pin rojo.';return}
- destOK=true;show('cfm',false);say('cmsg','');endPick();
-};
+    const $ = s => document.querySelector(s);
+    const $$ = s => document.querySelectorAll(s);
+    const lee = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
+    const guarda = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 
-let destOK=false;
-const BOX='-68.45,10.55,-67.55,9.85'; /* Carabobo y alrededores */
-async function searchPlaces(q){
- const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=8&countrycodes=ve&bounded=1&accept-language=es&viewbox='+BOX+'&q='+encodeURIComponent(q));
- if(!r.ok)throw new Error('No se pudo buscar el destino');
- let a=await r.json();
- if(me)a.sort((x,y)=>dist(me.lat,me.lng,+x.lat,+x.lon)-dist(me.lat,me.lng,+y.lat,+y.lon));
- return a.slice(0,5);
-}
-async function reverseName(lat,lng){
- try{const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&accept-language=es&lat=${lat}&lon=${lng}`);const j=await r.json();
-  return(j.display_name||'').split(',').slice(0,3).join(',').trim()||'Punto marcado en el mapa'}catch(e){return'Punto marcado en el mapa'}
-}
-async function setDest(lat,lng,label,ok,fit){
- dest={lat,lng,label:label||$('dest').value.trim()||'Punto marcado en el mapa'};destOK=!!ok;show('sugs',false);
- if(label)$('dest').value=label;
- drawPts([me&&{...me,c:'#14b8a6'},{...dest,c:'#e0245e',drag:true}],true,!fit);
- if(fit)map.setView([lat,lng],17);
- show('cfm',!destOK);
- say('cmsg',destOK?'':'Revisa que el pin rojo esté justo donde vas. Muévelo o toca el mapa para corregirlo y luego confirma.');
- quote();
- if(!label){const nm=await reverseName(lat,lng);if(dest&&dest.lat===lat&&dest.lng===lng){dest.label=nm;$('dest').value=nm}}
-}
-$('cfm').onclick=()=>{if(!dest)return;destOK=true;show('cfm',false);say('cmsg','');};
-$('dest').onchange=async()=>{
- const t=$('dest').value.trim();
- dest=null;destOK=false;show('cfm',false);show('qinfo',false);
- if(!t){show('sugs',false);return}
- try{
-  say('cmsg','Buscando...');
-  const a=await searchPlaces(t);
-  if(!a.length){show('sugs',false);say('cmsg','No lo encontramos en la lista. Puedes pedir el viaje igual: escribe bien la dirección y una referencia clara.');return}
-  say('cmsg','Elige tu destino de la lista, o sigue escribiendo si no aparece.');
-  const box=$('sugs');box.classList.remove('hidden');
-  box.innerHTML=a.map((x,i)=>{const p=String(x.display_name).split(',');return `<button type="button" data-i="${i}">${esc(p.slice(0,2).join(',').trim())}<small>${esc(p.slice(2,5).join(',').trim())}</small></button>`}).join('');
-  box.querySelectorAll('button').forEach(b=>b.onclick=()=>{const x=a[+b.dataset.i];setDest(+x.lat,+x.lon,String(x.display_name).split(',').slice(0,3).join(',').trim(),true,false);say('cmsg','✓ Destino elegido. Agrega una referencia (casa azul, portón negro...).')});
- }catch(e){say('cmsg',e.message||String(e),1)}
-};
-/* ---------- Delivery, pagos y alertas ---------- */
-let kind='Encomienda',pmode='here',alarmT=null,alarmS=null,wl=null;
-const PM={banco:'Banco de Venezuela (0102)',ci:'25.903.465',tel:'0412 2598245'};
-const PMN={cash_usd:'Efectivo en dólares',cash_bs:'Efectivo en bolívares',pago_movil:'Pago móvil'};
-const payLabel=t=>PMN[t.payment_method]||'El cliente aún no elige';
-const payLine=t=>`<div class="kv"><span>Pago</span><b>${payLabel(t)}</b></div>${t.payment_method==='pago_movil'?'<div class="m">Confirma que el pago llegó antes de finalizar.</div>':''}`;
-const oTxt=t=>String(t.origin||'').replace(/^📦 Recoger en:\s*/,'');
-const gorig=t=>/^📦 Recoger en:/.test(t.origin||'')?encodeURIComponent(oTxt(t).replace(/ · Ref:.*$/,'')+', Carabobo, Venezuela'):`${t.origin_lat},${t.origin_lng}`;
-const dlvBox=t=>t.delivery_details?`<div class="dlv"><b>📦 Detalle del envío</b><div style="white-space:pre-line">${esc(t.delivery_details)}</div></div>`:'';
-const route=t=>route0(t)+dlvBox(t);
-const payBox=t=>{
- if(t.status!=='accepted'&&t.status!=='in_progress')return'';
- const pm=t.payment_method,ed=t.status==='accepted';
- return `<h3>¿Cómo vas a pagar?</h3><div class="payg">${[['cash_usd','💵','Efectivo $'],['cash_bs','💴','Efectivo Bs'],['pago_movil','📲','Pago móvil']].map(([k,i,l])=>`<button class="pay${pm===k?' on':''}"${ed?'':' disabled'} onclick="setPay('${t.id}','${k}')"><b>${i}</b>${l}</button>`).join('')}</div>${PMN[pm]?'':'<div class="m" style="margin-top:6px">Elige cómo le pagarás al motorizado.</div>'}${pm==='pago_movil'?`<div class="pmc"><b>Datos para tu pago móvil</b><div class="kv"><span>Banco</span><b>${PM.banco}</b></div><div class="kv"><span>Cédula</span><b>${PM.ci}</b></div><div class="kv"><span>Teléfono</span><b>${PM.tel}</b></div><button class="s" style="width:100%;margin-top:8px" onclick="copyPM()">Copiar datos</button><div class="m" style="margin-top:8px">Pregúntale al motorizado el monto en Bs y avísale cuando pagues.</div></div>`:''}`;
-};
-window.setPay=async(id,k)=>{const{error}=await db.rpc('set_trip_payment',{p_trip_id:id,p_method:k});if(error)alert(error.message);sig='';loadClient()};
-window.copyPM=async()=>{const t='Pago móvil\nBanco de Venezuela (0102)\nCédula 25.903.465\nTeléfono 0412 2598245';try{await navigator.clipboard.writeText(t);alert('Datos copiados')}catch(e){alert(t)}};
-function applySvc(){
- const d=svc==='delivery';document.body.classList.toggle('dlv',d);
- const h=document.querySelector('#cForm h2');if(h)h.textContent=d?'¿Qué enviamos?':'¿A dónde vas?';
- $('dest').placeholder=d?'¿Dónde se entrega?':'Escribe a dónde vas';
-}
-document.addEventListener('click',e=>{
- if(e.target.closest('.chip[data-s]'))setTimeout(applySvc,0);
- const k=e.target.closest('.kd[data-k]');
- if(k){kind=k.dataset.k;document.querySelectorAll('.kd[data-k]').forEach(x=>x.classList.toggle('on',x===k))}
- const p=e.target.closest('.kd[data-p]');
- if(p){pmode=p.dataset.p;document.querySelectorAll('.kd[data-p]').forEach(x=>x.classList.toggle('on',x===p));$('dpickW').classList.toggle('hidden',pmode!=='other')}
-});
-applySvc();
-function beepLoud(){
- try{if(!AC)return;if(AC.state==='suspended')AC.resume();
-  [[988,0],[1319,.22],[988,.44],[1319,.66],[988,.88]].forEach(([f,t])=>{
-   const o=AC.createOscillator(),g=AC.createGain(),t0=AC.currentTime+t;
-   o.type='square';o.frequency.value=f;o.connect(g);g.connect(AC.destination);
-   g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.9,t0+.02);g.gain.setValueAtTime(.9,t0+.16);g.gain.linearRampToValueAtTime(0,t0+.2);
-   o.start(t0);o.stop(t0+.21)})}catch(e){}
-}
-function ring(){beepLoud();try{navigator.vibrate&&navigator.vibrate([500,150,500,150,700])}catch(e){}}
-function startAlarm(k){stopAlarm();const f=k==='cancel'?ringCancel:ring;f();alarmT=setInterval(f,k==='cancel'?2200:1800);alarmS=setTimeout(stopAlarm,k==='cancel'?9000:60000)}
-function stopAlarm(){clearInterval(alarmT);clearTimeout(alarmS);alarmT=alarmS=null;try{navigator.vibrate&&navigator.vibrate(0)}catch(e){}}
-/* ---------- Avisos de cancelación y del cliente ---------- */
-const selfCancel={};
-function beepCancel(){
- try{if(!AC)return;if(AC.state==='suspended')AC.resume();
-  [[740,0],[554,.3],[392,.6],[277,.9]].forEach(([f,t])=>{
-   const o=AC.createOscillator(),g=AC.createGain(),t0=AC.currentTime+t;
-   o.type='sawtooth';o.frequency.value=f;o.connect(g);g.connect(AC.destination);
-   g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.8,t0+.03);g.gain.setValueAtTime(.8,t0+.22);g.gain.linearRampToValueAtTime(0,t0+.28);
-   o.start(t0);o.stop(t0+.29)})}catch(e){}
-}
-function ringCancel(){beepCancel();try{navigator.vibrate&&navigator.vibrate([900,250,900])}catch(e){}}
-function cancelPopup(msg){
- closeReqPopup();startAlarm('cancel');
- const d=document.createElement('div');d.id='rq';d.className='rq';
- d.innerHTML=`<div class="rqc" style="border-top-color:var(--pk)"><div class="rqh" style="color:var(--pk)">❌ Viaje cancelado</div><div style="font-size:18px;font-weight:700">${msg}</div><button id="rqOk">Entendido</button></div>`;
- document.body.appendChild(d);
- $('rqOk').onclick=()=>{stopAlarm();closeReqPopup()};
-}
-function notice(msg){
- document.querySelectorAll('.toast').forEach(x=>x.remove());
- const d=document.createElement('div');d.className='toast';d.textContent=msg;document.body.appendChild(d);
- beep();try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}
- d.onclick=()=>d.remove();setTimeout(()=>d.remove(),9000);
-}
-window.driverCancel=async id=>{
- if(!confirm('¿Cancelar este viaje? El cliente será avisado.'))return;
- selfCancel[id]=1;
- const{error}=await db.rpc('driver_cancel_trip',{p_trip_id:id});
- if(error){delete selfCancel[id];alert(error.message)}
- sig='';loadDriver();
-};
-function tripEvents(t,data){
- const pv=window.prevTrip;
- if(pv&&(!t||t.id!==pv.id||t.status!==pv.status)){
-  const nw=(data||[]).find(x=>x.id===pv.id);
-  if(nw&&nw.status!==pv.status){
-   if(nw.status==='accepted')notice('✅ ¡Encontramos motorizado! Va en camino');
-   else if(nw.status==='in_progress')notice('🏍️ Tu viaje comenzó');
-   else if(nw.status==='completed')notice('🏁 Viaje finalizado. ¡Gracias por viajar con Impulso!');
-   else if(nw.status==='cancelled'&&!selfCancel[nw.id]&&pv.status!=='requested')cancelPopup('El motorizado canceló el viaje. Puedes pedir otro cuando quieras.');
-  }}
- window.prevTrip=t?{id:t.id,status:t.status}:null;
-}
-function closeReqPopup(){const d=document.getElementById('rq');if(d)d.remove()}
-function reqPopup(t,sg){
- closeReqPopup();const cc=t.client_counter!=null,dl=t.service==='delivery';
- const d=document.createElement('div');d.id='rq';d.className='rq';
- d.innerHTML=`<div class="rqc"><div class="rqh">🔔 ${cc?'Contraoferta del cliente':'Nueva solicitud'}</div><div class="rqp">${money(cc?t.client_counter:sg)}</div><div class="m">${dl?'📦 Delivery':'🏍️ Moto-taxi'}${cc?' · el cliente propone este precio':' · precio sugerido'}</div><div class="rt"><i class="dot b"></i><span><small>Destino</small>${esc(t.destination)}</span></div><button id="rqOk">${cc?'Aceptar '+money(t.client_counter):'Poner mi precio'}</button><button class="s" id="rqSee">Ver solicitud</button><button class="s" id="rqNo">Ahora no</button></div>`;
- document.body.appendChild(d);
- $('rqOk').onclick=()=>{stopAlarm();closeReqPopup();cc?acceptTrip(t.id):offerTrip(t.id,sg)};
- $('rqSee').onclick=()=>{stopAlarm();closeReqPopup();setTab('viajes')};
- $('rqNo').onclick=()=>{stopAlarm();closeReqPopup()};
-}
-async function keepAwake(on){try{if(on&&'wakeLock' in navigator&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}else if(!on&&wl){await wl.release();wl=null}}catch(e){}}
-addEventListener('visibilitychange',()=>{if(!document.hidden&&driver&&driver.online)keepAwake(true)});
+    const toast = (msg, ms = 3500) => {
+      const t = $("#toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      clearTimeout(t._tm);
+      t._tm = setTimeout(() => t.style.display = "none", ms);
+    };
 
-async function offersHtml(id){
- const{data}=await db.rpc('get_trip_offers',{p_trip_id:id});
- window.seenOff=window.seenOff||{};const SO=seenOff[id]||(seenOff[id]=new Set()),fo=(data||[]).filter(o=>!SO.has(o.offer_id+'|'+o.price));(data||[]).forEach(o=>SO.add(o.offer_id+'|'+o.price));
- if(fo.length)notice('🏍️ '+fo[0].full_name+' te ofrece '+money(fo[0].price));
- const h=(data||[]).map(o=>`<div class="card mv"><div class="wr">${avatar(o.avatar_url,o.full_name,46)}<div><b>${esc(o.full_name)}</b><div class="m">${esc(o.moto_model||'Moto')}</div></div></div><div style="text-align:right"><b class="big">${money(o.price)}</b><button class="sm" style="display:block;margin:6px 0 0 auto" onclick="acceptOffer('${o.offer_id}')">Aceptar</button></div></div>`).join('');
-  return '<h3>Precios de motorizados</h3>'+(h||'<div class="m">Esperando que un motorizado te diga su precio. También puedes proponer el tuyo abajo.</div>');
-}
-window.acceptOffer=async id=>{const{error}=await db.rpc('accept_offer',{p_offer_id:id});if(error)alert(error.message);sig='';loadClient()};
-async function loadClient(){
- const{data,error}=await db.from('trips').select('*').eq('client_id',user.id).order('created_at',{ascending:false}).limit(10);
- if(error){say('cmsg',error.message,1);return}
- const t=(data||[]).find(x=>LIVE.includes(x.status));cur=t||null;heroSync();tripEvents(t,data);
- show('cForm',!t);show('cTrip',!!t);
- $('hist').innerHTML=(data||[]).filter(x=>!LIVE.includes(x.status)).slice(0,4).map(x=>`<div class="row"><div><b>${esc(x.destination)}</b><div class="m">${new Date(x.created_at).toLocaleDateString()}</div></div><div style="text-align:right">${money(x.price)}<div class="pill">${ST[x.status]||esc(x.status)}</div></div></div>`).join('')||'<div class="m">Aquí verás tus viajes anteriores.</div>';
- watchDriver(t&&t.driver_id||null);
- if(!t)return;
- const ccEl=$('cc');if(ccEl&&t.status==='requested'&&(document.activeElement===ccEl||ccEl.value))return;
- let ct=null,dp=null,oh='';
- const cb=t.status==='requested'?`<div class="card" style="margin-top:10px"><b>¿Muy caro? Propón tu precio</b><div class="m">${t.client_counter!=null?'Tu propuesta: <b>'+money(t.client_counter)+'</b>. Esperando respuesta del motorizado.':'El motorizado decide si lo acepta.'}</div><div class="offer" style="margin-top:8px"><div class="search"><span>💵</span><input id="cc" type="number" min="0.01" step="0.01" placeholder="Tu precio (USD)"></div><button onclick="counter('${t.id}')">Enviar</button></div></div>`:'';if(t.status==='requested')oh=await offersHtml(t.id);
- if(t.status!=='requested'){
-  ct=await contact(t.id);
-  const{data:d}=await db.from('drivers').select('lat,lng').eq('id',t.driver_id).maybeSingle();dp=d;
- }
- $('cTrip').innerHTML=`<div class="stat">${t.status==='requested'?'Buscando motorizado...':ST[t.status]}</div>${route(t)}${oh}${cb}${who(ct,'Tu motorizado')}${payBox(t)}${t.status!=='in_progress'?`<button class="d" style="width:100%;margin-top:8px" onclick="cancelTrip('${t.id}')">Cancelar viaje</button>`:''}`;
- const s=t.id+t.status+(dp?dp.lat+','+dp.lng:'');
- if(s!==sig){sig=s;drawPts([{lat:t.origin_lat,lng:t.origin_lng,c:'#14b8a6'},{lat:t.destination_lat,lng:t.destination_lng,c:'#e0245e'},dp&&{...dp,c:'#02062a'}],true)}
-}
-window.counter=async id=>{const v=Number(String($('cc').value).replace(',','.'));if(!(v>0)){alert('Escribe un precio mayor a 0.');return}const{error}=await db.rpc('client_counter_offer',{p_trip_id:id,p_price:v});if(error)alert(error.message);sig='';loadClient()};
-window.cancelTrip=async id=>{
- if(!confirm('¿Cancelar este viaje?'))return;
- selfCancel[id]=1;
- const{error}=await db.rpc('cancel_trip',{p_trip_id:id});if(error)alert(error.message);
- sig='';loadClient();
-};
+    const show = id => {
+      $$(".screen").forEach(s => s.classList.remove("on"));
+      $(id).classList.add("on");
+    };
 
-/* ---------- Motorizado ---------- */
-let dtrip=null,tab='inicio',vt='disp';
-const TABS=['inicio','gan','viajes','menu'];
-function vis(){show('dTop',tab==='inicio');show('cta',tab==='inicio'&&!dtrip&&!!driver&&driver.status==='approved');show('dTrip',tab==='inicio'&&!!dtrip)}
-function setTab(t){tab=t;TABS.forEach(k=>{if(k!=='inicio')show('pg_'+k,k===t);document.querySelector('.nv[data-t="'+k+'"]').classList.toggle('on',k===t)});
- if(t==='gan')loadGan();if(t==='viajes')loadViajes();if(t==='menu')renderMenu();vis()}
-document.querySelectorAll('.nv').forEach(b=>b.onclick=()=>setTab(b.dataset.t));
-function setVt(v){vt=v;show('dReq',v==='disp');show('dHist',v==='mine');$('sgD').classList.toggle('on',v==='disp');$('sgM').classList.toggle('on',v==='mine');if(v==='mine')loadViajes()}
-function pushLoc(){
- navigator.geolocation?.getCurrentPosition(async p=>{
-  const lat=p.coords.latitude,lng=p.coords.longitude;
-  await db.from('drivers').update({lat,lng,location_at:new Date().toISOString()}).eq('id',user.id);
-  if(driver){driver.lat=lat;driver.lng=lng}
- },()=>{},{enableHighAccuracy:true,timeout:15000});
-}
-$('onb').onclick=async()=>{
- if(!driver||driver.status!=='approved')return;
- const on=!driver.online;
- const{error}=await db.from('drivers').update({online:on}).eq('id',user.id);
- if(error){say('dmsg',error.message,1);return}
- if(on)pushLoc();
- sig='';loadDriver();
-};
-async function loadDriver(){
- const{data:d,error}=await db.from('drivers').select('*').eq('id',user.id).single();
- if(error){say('dmsg',error.message,1);return}
- driver=d;const ok=d.status==='approved';keepAwake(!!(ok&&d.online));
- show('pend',!ok);
- $('dstate').innerHTML='<small>Estado</small><b><i class="sd'+(ok&&d.online?' on':'')+'"></i>'+(ok?(d.online?'Conectado':'Desconectado'):'Pendiente')+'</b>';
- $('onb').disabled=!ok;$('onb').textContent=d.online?'Desconectarse':'Conectarse';$('onb').classList.toggle('off',!!d.online);
-  const{data:mine}=await db.from('trips').select('*').eq('driver_id',user.id).order('created_at',{ascending:false}).limit(40);
- const t=(mine||[]).find(x=>x.status==='accepted'||x.status==='in_progress');{const pd=dtrip;dtrip=t||null;if(pd&&!t){const n=(mine||[]).find(x=>x.id===pd.id);if(n&&n.status==='cancelled'&&!selfCancel[pd.id])cancelPopup('El cliente canceló el viaje. Ya estás libre para recibir otras solicitudes.')}}
- say('dmsg',ok&&!d.online&&!t?'Conéctate para recibir viajes.':'');
- if(t){
-  stopAlarm();closeReqPopup();
-  const acc=t.status==='accepted',ct=await contact(t.id);
-  const tg=acc?gorig(t):gdest(t);
-  $('dTrip').innerHTML=`<div class="stat">${acc?'Ve a buscar al cliente':'Lleva al cliente a su destino'}</div><div class="stepsb"><span class="${acc?'on':''}">1 · Ir al cliente</span><span class="${acc?'':'on'}">2 · Llevarlo</span><span>3 · Finalizar</span></div>${route(t)}${payLine(t)}${who(ct,'Cliente')}
-  <a class="btn w" style="display:block;margin-top:8px" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${tg}&travelmode=driving">Abrir navegación</a>
-  <button style="width:100%;margin-top:8px" onclick="advance('${t.id}','${acc?'in_progress':'completed'}')">${acc?'Iniciar viaje':'Finalizar viaje'}</button>${acc?`<button class="d" style="width:100%;margin-top:8px" onclick="driverCancel('${t.id}')">Cancelar viaje</button>`:''}`;
-  $('dReq').innerHTML='<div class="empty">Termina tu viaje actual para ver más solicitudes.</div>';show('vdot',false);seenReq=null;
-  const s=t.id+t.status;
-  if(s!==sig){sig=s;drawPts([{lat:t.origin_lat,lng:t.origin_lng,c:'#14b8a6'},{lat:t.destination_lat,lng:t.destination_lng,c:'#e0245e'},{lat:d.lat,lng:d.lng,c:'#02062a'}],true)}
- }else{
-  if(ok&&d.online)await loadReq();
-  else{$('dReq').innerHTML='<div class="empty">Conéctate para ver los viajes disponibles.</div>';show('vdot',false);seenReq=null}
-  const s='idle'+d.lat;if(s!==sig){sig=s;drawPts([{lat:d.lat,lng:d.lng,c:'#02062a'}])}
- }
- {const on=ok&&d.online&&!t;show('dStats',on);if(on){const t0=new Date();t0.setHours(0,0,0,0);const dn=(mine||[]).filter(x=>x.status==='completed'&&new Date(x.updated_at||x.created_at)>=t0),n=window.reqN||0;$('dStats').textContent=`Hoy: ${money(dn.reduce((q,x)=>q+Number(x.price||0),0))} · ${dn.length} viaje${dn.length===1?'':'s'} · ${n} solicitud${n===1?'':'es'}`}}
- vis();
-}
-/* ---------- Alerta de viajes nuevos (sonido + vibración) ---------- */
-function unlockAudio(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}}
-['touchstart','pointerdown','click','keydown'].forEach(ev=>addEventListener(ev,unlockAudio,{passive:true}));
-function beep(){
- try{if(!AC)return;if(AC.state==='suspended')AC.resume();
-  [[880,0],[1175,.18],[880,.36],[1175,.54]].forEach(([f,t])=>{
-   const o=AC.createOscillator(),g=AC.createGain(),t0=AC.currentTime+t;
-   o.type='sine';o.frequency.value=f;o.connect(g);g.connect(AC.destination);
-   g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.5,t0+.02);g.gain.exponentialRampToValueAtTime(.001,t0+.16);
-   o.start(t0);o.stop(t0+.17)})}catch(e){}
-}
-function alertNew(){startAlarm()}
+    for (const s of [$("#de"), $("#a")]) {
+      s.add(new Option("Elige una zona", ""));
+      [...zonas, OTRO].forEach(z => s.add(new Option(z)));
+    }
 
-async function loadReq(){
- const{data,error}=await db.from('trips').select('*').eq('status','requested').is('driver_id',null).order('created_at',{ascending:false}).limit(20);
- if(error){$('dReq').textContent=error.message;return}
- const{data:mo}=await db.from('trip_offers').select('trip_id,price').eq('driver_id',user.id);
- const mine={};(mo||[]).forEach(o=>mine[o.trip_id]=o.price);
- show('vdot',(data||[]).length>0);window.reqN=(data||[]).length;
- const keyOf=t=>t.id+'|'+(t.client_counter??''),ids=(data||[]).map(keyOf);
- if(!seenReq)seenReq=new Set();
- {const fr=(data||[]).filter(t=>!seenReq.has(keyOf(t)));
-  if(fr.length){const t=fr[0];alertNew();reqPopup(t,hasD(t)?sugg(dist(t.origin_lat,t.origin_lng,t.destination_lat,t.destination_lng)*1.3):Number(t.price))}
-  ids.forEach(i=>seenReq.add(i))}
- $('dReq').innerHTML=(data||[]).map(t=>{
-  const km=driver.lat!=null&&t.origin_lat!=null?dist(driver.lat,driver.lng,t.origin_lat,t.origin_lng):null,dt=new Date(t.created_at),dl=t.service==='delivery';
-  const sg=hasD(t)?sugg(dist(t.origin_lat,t.origin_lng,t.destination_lat,t.destination_lng)*1.3):Number(t.price),my=mine[t.id];
-  const cc=t.client_counter!=null;
-  return `<div class="card"><div class="row"><div class="av">${dl?'📦':'🏍️'}</div><div style="flex:1"><b class="big">${dl?'Delivery':'Moto-taxi'}</b><div class="m">${km!=null&&km>=0.1?km.toFixed(1)+' km hasta el cliente · ':''}${dt.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</div></div><div style="text-align:right"><b class="tl big">${money(cc?t.client_counter:sg)}</b><div class="m">${cc?'Contraoferta del cliente':'Precio sugerido'}</div></div></div>
-  ${my!=null?`<div class="kv"><span>Tu precio</span><b>${money(my)} · esperando al cliente</b></div>`:''}<hr>
-  <div class="rt"><i class="dot a"></i><span><small>Recoger en</small>${esc(oTxt(t))}</span></div><div class="rt"><i class="dot b"></i><span><small>Destino</small>${esc(t.destination)}<br><a class="lk" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${gdest(t)}">📍 Ver destino en Google Maps</a></span></div>
-  ${dlvBox(t)}<a class="btn s" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=${gorig(t)}&destination=${gdest(t)}&travelmode=driving">Ver ruta</a>
-  ${cc?`<button onclick="acceptTrip('${t.id}')" style="display:block;width:100%;margin-top:10px;padding:16px">Aceptar ${money(t.client_counter)}</button>`:''}
-  <button class="${cc?'out2':''}" style="display:block;width:100%;margin-top:10px;padding:16px" onclick="offerTrip('${t.id}',${sg})">${my!=null?'Cambiar mi precio':'Poner mi precio'}</button></div>`}).join('')||'<div class="empty">No hay viajes disponibles por ahora. La lista se actualiza sola.</div>';
-}
-window.offerTrip=async(id,def)=>{
- const v=prompt('¿Cuánto cobras por este viaje? (USD)',Number(def).toFixed(2));if(v===null)return;
- const p=Number(String(v).replace(',','.'));if(!(p>0)){alert('Escribe un precio mayor a 0.');return}
- const{error}=await db.rpc('make_offer',{p_trip_id:id,p_price:p});
- if(error)alert(error.message);else alert('Oferta enviada. El cliente decidirá.');
- loadDriver();
-};
-async function loadViajes(){
- const{data,error}=await db.from('trips').select('*').eq('driver_id',user.id).order('created_at',{ascending:false}).limit(30);
- $('dHist').innerHTML=error?esc(error.message):(data||[]).map(t=>`<div class="card mv"><div><b>${esc(t.destination)}</b><div class="m">${new Date(t.created_at).toLocaleDateString()}</div></div><div style="text-align:right"><b>${money(t.price)}</b><div class="pill">${ST[t.status]||esc(t.status)}</div></div></div>`).join('')||'<div class="empty">Aún no tienes viajes.</div>';
-}
-async function loadGan(){
- const{data,error}=await db.from('trips').select('id,price,created_at').eq('driver_id',user.id).eq('status','completed').order('created_at',{ascending:false}).limit(200);
- if(error){$('gList').textContent=error.message;return}
- const n=new Date(),all=data||[],mo=all.filter(x=>{const c=new Date(x.created_at);return c.getMonth()===n.getMonth()&&c.getFullYear()===n.getFullYear()});
- const sum=a=>a.reduce((q,x)=>q+Number(x.price||0),0),hoy=mo.filter(x=>new Date(x.created_at).toDateString()===n.toDateString());
- $('gDate').textContent=n.toLocaleDateString();$('gTot').textContent=money(sum(mo));
- $('gSum').innerHTML=`<div class="kv"><span>Hoy</span><b class="tl">${money(sum(hoy))}</b></div><div class="kv"><span>Viajes del mes</span><b>${mo.length}</b></div><div class="kv"><span>Acumulado</span><b>${money(sum(all))}</b></div>`;
- $('gList').innerHTML=mo.map(x=>`<div class="card mv"><div><b>Ganancia de viaje</b><div class="m">ID ${esc(String(x.id).slice(0,8))}<br>${new Date(x.created_at).toLocaleDateString()}</div></div><b class="tl big">+${money(x.price)}</b></div>`).join('')||'<div class="empty">Aún no tienes viajes completados este mes.</div>';
-}
-/* ---------- Ampliar foto al tocarla ---------- */
-function closeLb(){const l=document.getElementById('lb');if(l)l.remove()}
-document.addEventListener('click',e=>{
- const im=e.target.closest&&e.target.closest('.av img,.mark img');
- if(!im)return;
- e.stopPropagation();e.preventDefault();closeLb();
- const d=document.createElement('div');d.id='lb';d.className='lb';
- d.innerHTML='<button class="x" type="button" aria-label="Cerrar">✕</button><img alt=""><b></b>';
- d.querySelector('img').src=im.currentSrc||im.src;
- d.querySelector('b').textContent=im.dataset.n||'';
- d.onclick=closeLb;document.body.appendChild(d);
-},true);
-addEventListener('keydown',e=>{if(e.key==='Escape')closeLb()});
+    const precio = (d, a) => {
+      const x = toc.includes(d), y = toc.includes(a), o = x ? a : d;
+      if (x && y) return "$1";
+      if (x || y) {
+        if (o === zonas[7]) return "$4,50";
+        if (o === "Big Low") return "$8,80";
+      }
+      return "Consultar";
+    };
+    const sitio = (s, i) => $(s).value === OTRO ? $(i).value.trim() : $(s).value;
 
-/* ---------- Foto de perfil ---------- */
-async function shrink(file){
- const bmp=await createImageBitmap(file);
- const side=Math.min(bmp.width,bmp.height),sx=(bmp.width-side)/2,sy=(bmp.height-side)/2;
- const c=document.createElement('canvas');c.width=c.height=800;
- c.getContext('2d').drawImage(bmp,sx,sy,side,side,0,0,800,800);
- return await new Promise(r=>c.toBlob(r,'image/jpeg',.85));
-}
-function paintMark(){
- const m=$('cMark');if(!m||!profile||profile.role!=='client')return;
- m.innerHTML=profile.avatar_url?`<img src="${esc(profile.avatar_url)}" alt="" data-n="${esc(profile.full_name||'')}" onerror="this.parentNode.textContent='IR'">`:'IR';
-}
-window.pickPhoto=()=>$('avIn').click();
-$('avIn').onchange=async e=>{
- const file=e.target.files[0];e.target.value='';if(!file)return;
- try{
-  const blob=await shrink(file),old=profile.avatar_url,path=user.id+'/'+Date.now()+'.jpg';
-  const{error}=await db.storage.from('avatars').upload(path,blob,{contentType:'image/jpeg',cacheControl:'31536000'});
-  if(error)throw error;
-  const url=db.storage.from('avatars').getPublicUrl(path).data.publicUrl;
-  const{error:e2}=await db.rpc('set_my_avatar',{p_url:url});
-  if(e2)throw e2;
-  profile.avatar_url=url;
-  if(old){const k=old.split('/avatars/')[1];if(k)db.storage.from('avatars').remove([k])}
-  paintMark();if(profile.role==='driver')renderMenu();
- }catch(err){alert('No se pudo subir la foto. '+(err.message||''))}
-};
+    const act = () => {
+      $("#deo").hidden = $("#de").value !== OTRO;
+      $("#ao").hidden = $("#a").value !== OTRO;
+      const d = $("#de").value, a = $("#a").value;
+      $("#precio").textContent = d && a ? precio(d, a) : "—";
+      $("#preview-from").textContent = d ? (d === OTRO ? ($("#deo").value || "Otro sitio") : d) : "¿Desde dónde sales?";
+      $("#preview-from").classList.toggle("filled", !!d);
+      $("#preview-to").textContent = a ? (a === OTRO ? ($("#ao").value || "Otro sitio") : a) : "¿A dónde vas?";
+      $("#preview-to").classList.toggle("filled", !!a);
+    };
+    $("#de").onchange = $("#a").onchange = act;
+    $("#deo").oninput = $("#ao").oninput = act;
 
-function renderMenu(){
- const ok=driver&&driver.status==='approved';
- $('mProf').innerHTML=`<div class="row" style="justify-content:flex-start;gap:14px">${avatar(profile.avatar_url,profile.full_name,64)}<div><b class="big">${esc(profile.full_name)}</b><div><span class="bdg${ok?'':' w'}">${ok?'Aprobado':'Pendiente'}</span></div><div class="m">${esc(profile.phone||'')}</div></div></div><button class="s sm" style="margin-top:10px" onclick="pickPhoto()">Cambiar foto</button>`;
- $('mMoto').innerHTML=`<div class="m">Moto</div><b class="big">${esc(driver?.moto_model||'-')}</b>`;
-}
-window.acceptTrip=async id=>{const{error}=await db.rpc('accept_trip',{p_trip_id:id});if(error)alert(error.message);sig='';loadDriver()};
-let advBusy=false;
-window.advance=async(id,s)=>{
- if(advBusy)return;if(!confirm(s==='completed'?'¿Finalizar el viaje?':'¿Ya recogiste al cliente? Iniciar viaje'))return;advBusy=true;
- try{const{error}=await db.rpc('driver_advance_trip',{p_trip_id:id,p_new_status:s});if(error)alert(error.message)}
- finally{advBusy=false}
- sig='';loadDriver()};
+    $("#btn-cliente").onclick = () => {
+      const saved = lee("cli");
+      if (saved && saved.n && saved.t) enterCliente(saved);
+      else show("#login-cliente");
+    };
+    $("#btn-motorizado").onclick = () => show("#login-moto");
+    $("#back-cliente").onclick = () => show("#welcome");
+    $("#back-moto").onclick = () => show("#welcome");
 
-/* ---------- Administrador ---------- */
-const DS={pending:'Pendiente',approved:'Aprobado',rejected:'Rechazado'};
-async function loadAdmin(){
- const{data:ds,error:de}=await db.from('drivers').select('id,moto_model,status,online,profiles(full_name,phone)').order('status');
- $('aDr').innerHTML=de?esc(de.message):(ds||[]).map(d=>`<div class="item"><div class="row"><div><b>${esc(d.profiles?.full_name||'Motorizado')}</b><div class="m">${esc(d.moto_model)} · ${esc(d.profiles?.phone||'')}</div></div><span class="pill${d.status==='approved'?' on':''}">${DS[d.status]||esc(d.status)}</span></div><div class="acts">${d.status!=='approved'?`<button class="sm" onclick="setDrv('${d.id}','approved')">Aprobar</button>`:`<button class="sm d" onclick="setDrv('${d.id}','rejected')">Suspender</button>`}${d.status==='pending'?`<button class="sm s" onclick="setDrv('${d.id}','rejected')">Rechazar</button>`:''}</div></div>`).join('')||'<div class="m">Todavía no hay motorizados registrados.</div>';
- const{data:ts,error:te}=await db.from('trips').select('*').order('created_at',{ascending:false}).limit(30);
- $('aTr').innerHTML=te?esc(te.message):(ts||[]).map(t=>`<div class="item"><div class="row"><b>${t.service==='delivery'?'Delivery':'Moto-taxi'}</b><span><b>${money(t.price)}</b> <span class="pill">${ST[t.status]||esc(t.status)}</span></span></div><div class="m">${esc(t.origin)} → ${esc(t.destination)}</div></div>`).join('')||'<div class="m">Todavía no hay servicios.</div>';
-}
-window.setDrv=async(id,s)=>{const{error}=await db.rpc('admin_set_driver_status',{p_driver_id:id,p_status:s});if(error)alert(error.message);loadAdmin()};
+    $("#cli-entrar").onclick = () => {
+      const n = $("#cli-nom").value.trim();
+      const t = $("#cli-tel").value.trim();
+      if (!n) { $("#cli-err").textContent = "Escribe tu nombre."; return; }
+      if (t.replace(/\D/g, "").length < 10) {
+        $("#cli-err").textContent = "Teléfono inválido (mínimo 10 dígitos).";
+        return;
+      }
+      const user = { n, t };
+      guarda("cli", user);
+      enterCliente(user);
+    };
 
-/* ---------- Paneles deslizables ---------- */
-document.querySelectorAll('.sheet').forEach(s=>{
- const g=s.querySelector('.grab');let y0=0,h0=0,drag=false,moved=false;
- const snaps=()=>[170,innerHeight*.46,innerHeight*.86];
- const snapTo=h=>{const a=snaps();s.style.height=a.reduce((p,c)=>Math.abs(c-h)<Math.abs(p-h)?c:p)+'px'};
- g.addEventListener('pointerdown',e=>{drag=true;moved=false;y0=e.clientY;h0=s.offsetHeight;s.style.transition='none';g.setPointerCapture(e.pointerId)});
- g.addEventListener('pointermove',e=>{if(!drag)return;moved=true;s.style.height=Math.max(120,Math.min(innerHeight*.9,h0+y0-e.clientY))+'px'});
- const end=()=>{if(!drag)return;drag=false;s.style.transition='';
-  if(!moved){const a=snaps(),i=a.findIndex(x=>Math.abs(x-h0)<20);s.style.height=a[(i+1)%a.length]+'px';return}
-  snapTo(s.offsetHeight)};
- g.addEventListener('pointerup',end);g.addEventListener('pointercancel',end);
-});
+    function enterCliente(user) {
+      $("#cli-name").textContent = user.n.split(" ")[0];
+      $("#acc-name").textContent = user.n;
+      $("#acc-tel").textContent = user.t;
+      const inicial = user.n.charAt(0).toUpperCase();
+      $("#cli-avatar").textContent = inicial;
+      $("#acc-avatar").textContent = inicial;
+      show("#client-app");
+      showTab("c-home");
+      toast("Bienvenido, " + user.n.split(" ")[0]);
+    }
 
-/* ---------- Inicio ---------- */
-(async()=>{await loadCities();const{data:{session}}=await db.auth.getSession();if(session)await enterApp(session.user)})();
-if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
-</script></body></html>
+    $("#cli-logout").onclick = () => {
+      localStorage.removeItem("cli");
+      show("#welcome");
+      toast("Sesión cerrada");
+    };
+
+    $("#moto-entrar").onclick = () => {
+      if ($("#moto-pin").value.trim() === PIN_MOTORIZADO) {
+        show("#driver-app");
+        hist();
+        toast("Panel desbloqueado");
+      } else {
+        $("#moto-err").textContent = "PIN incorrecto";
+      }
+    };
+    $("#driver-logout").onclick = () => {
+      $("#moto-pin").value = "";
+      show("#welcome");
+    };
+
+    let tipo = "Moto Taxi";
+    function showTab(id) {
+      ["c-home", "c-order", "c-account"].forEach(t => {
+        $(`#${t}`).style.display = t === id ? "flex" : "none";
+      });
+      $$("#cli-nav button").forEach(b => b.classList.toggle("on", b.dataset.tab === id));
+    }
+    $$("#cli-nav button").forEach(b => b.onclick = () => showTab(b.dataset.tab));
+
+    $$(".service-card").forEach(c => {
+      c.onclick = () => {
+        $$(".service-card").forEach(x => x.classList.remove("active"));
+        c.classList.add("active");
+        tipo = c.dataset.tipo;
+        $("#order-title").textContent = tipo === "Moto Taxi" ? "Moto Taxi" : "Delivery";
+        $("#del-fields").hidden = tipo === "Moto Taxi";
+      };
+    });
+
+    $("#open-order").onclick = () => showTab("c-order");
+    $("#back-order").onclick = () => showTab("c-home");
+
+    $("#btn-wa").onclick = () => {
+      const user = lee("cli") || {};
+      const d = sitio("#de", "#deo");
+      const a = sitio("#a", "#ao");
+      if (!d || !a) {
+        $("#order-err").textContent = "Indica la salida y el destino.";
+        return;
+      }
+      $("#order-err").textContent = "";
+      let m = `Hola Pedro, quiero un servicio de ${tipo}.\nCliente: ${user.n || ""}\nTeléfono: ${user.t || ""}\nSalida: ${d}\nDestino: ${a}\nPrecio: ${$("#precio").textContent}\nDetalle: ${$("#ref").value || "ninguno"}`;
+      if (tipo !== "Moto Taxi") {
+        m += `\nEnvío: ${$("#que").value}\nRecibe: ${$("#rec").value} ${$("#rtel").value}\nPaga: ${$("#paga").value}`;
+      }
+      window.open(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(m)}`, "_blank");
+      toast("Abriendo WhatsApp… Envía el mensaje y espera respuesta.");
+    };
+
+    const hist = () => {
+      const items = lee("hist") || [];
+      $("#hist").innerHTML = items.length
+        ? items.map(x => `<div class="history-item">${x}</div>`).join("")
+        : `<p style="color:var(--muted);font-size:14px;">Aún no hay pedidos aceptados.</p>`;
+    };
+
+    $("#ac").onclick = () => {
+      const x = $("#ped").value.trim();
+      const t = (x.match(/Teléfono:\s*(.+)/) || [])[1];
+      if (!t) {
+        toast("Pega el pedido completo, con el teléfono del cliente.");
+        return;
+      }
+      let n = t.replace(/\D/g, "");
+      if (n[0] === "0") n = "58" + n.slice(1);
+      $("#av2").href = `https://wa.me/${n}?text=${encodeURIComponent("Hola, soy Pedro Juarez de Impulso Rides. Acepté tu pedido, espera unos momentos.")}`;
+      $("#av2").hidden = false;
+      $("#av2").style.display = "block";
+      guarda("hist", [x, ...(lee("hist") || [])].slice(0, 20));
+      hist();
+      toast("Pedido aceptado. Ahora avisa al cliente.");
+    };
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
